@@ -27,5 +27,10 @@ export const SITE = {
     title: "Null",
     description: "首先要闭上嘴巴——不要观众了，学着自我评断。专注保养身体之余亦不忘追求人生的意义。放下一切身段，致力于一种双重的解放——对于金钱以及自己的虚荣和怯懦。生活要有规律。花两年来想通一件事其实不算浪费人生。要把之前的那些习惯改掉，先全心全力地记取教训，然后再耐心地去学习。",
     rssLabel: "RSS Feed"
-  }
+  },
+  artalk: {
+    enabled: true, // 是否启用 Artalk 评论
+    server: "https://artalk.likeit.dev", // Artalk 后端地址
+    site: "蓝色的海角", // 站点名称（需与后端配置的 Site 一致，留空则使用访问域名）
+  },
 } as const;
