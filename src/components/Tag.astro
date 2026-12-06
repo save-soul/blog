@@ -2,26 +2,39 @@
 export interface Props {
   tag: string;
   tagName: string;
+  /** 该标签下的文章数，仅在标签索引页展示 */
+  count?: number;
   size?: "sm" | "lg";
 }
 
-const { tag, tagName, size = "sm" } = Astro.props;
+const { tag, tagName, count, size = "sm" } = Astro.props;
 ---
 
-<li
-  class:list={[
-    "group inline-block group-hover:cursor-pointer",
-    size === "sm" ? "my-1 underline-offset-4" : "mx-1 my-3 underline-offset-8",
-  ]}
->
+{/*
+  悬停反馈绑在 <a> 自身，而不是外层 <li>：
+  <li> 一旦成为 grid/flex 的子项就会被块化，宽度可能撑满整列。
+  那样 hover 变色范围会大于可点击范围，鼠标落在空白处也变色。
+*/}
+<li class:list={["inline-block", size === "sm" ? "my-1" : "mx-1 my-3"]}>
   <a
     href={`/tags/${tag}/`}
     transition:name={tag}
     class:list={[
-      "relative pe-2 text-lg underline decoration-dashed group-hover:-top-0.5 group-hover:text-accent focus-visible:p-1 focus-visible:no-underline",
-      { "text-sm": size === "sm" },
+      "relative inline-block hover:-top-0.5 hover:text-accent focus-visible:p-1 focus-visible:*:no-underline",
+      size === "sm" ? "text-sm" : "text-lg",
     ]}
   >
-    #<span>{tagName}</span>
+    <span
+      class:list={[
+        "underline decoration-dashed",
+        size === "sm" ? "underline-offset-4" : "underline-offset-8",
+      ]}>#{tagName}</span
+    >{
+      count !== undefined && (
+        <sup class="ms-1.5 text-xs opacity-70" aria-label={`${count} 篇`}>
+          {count}
+        </sup>
+      )
+    }
   </a>
 </li>

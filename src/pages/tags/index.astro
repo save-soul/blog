@@ -10,15 +10,23 @@ import { SITE } from "@/config";
 
 const posts = await getCollection("blog");
 
-let tags = getUniqueTags(posts);
+const tags = getUniqueTags(posts);
 ---
 
 <Layout title={`标签 | ${SITE.title}`} description="博客文章标签页面，展示所有使用的标签，点击标签查看相关文章。">
   <Header />
   <Main pageTitle="标签" pageDesc="文章中使用的所有标签">
-    <ul>
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} size="lg" />)}
-    </ul>
+    {
+      tags.length > 0 ? (
+        <ul class="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+          {tags.map(({ tag, tagName, count }) => (
+            <Tag {tag} {tagName} {count} size="lg" />
+          ))}
+        </ul>
+      ) : (
+        <p class="text-sm opacity-75">还没有文章。</p>
+      )
+    }
   </Main>
   <Footer />
 </Layout>

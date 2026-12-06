@@ -22,6 +22,7 @@ export const SITE = {
   dynamicOgImage: true,
   dir: "ltr", // "rtl" | "auto"
   lang: "zh", // html lang code. Set this empty and default will be "en"
+  ogLocale: "zh_CN", // Open Graph 的 og:locale 用下划线写法（zh_CN）
   timezone: "Asia/Shanghai", // Default global timezone (IANA format) https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
   welcome: {
     title: "Null",

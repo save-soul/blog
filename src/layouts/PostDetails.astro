@@ -12,6 +12,11 @@ import BackButton from "@/components/BackButton.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
+import {
+  countChars,
+  formatChars,
+  getReadingMinutes,
+} from "@/utils/readingStats";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { SITE } from "@/config";
@@ -36,7 +41,16 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+/**
+ * 正文目录：只取二级、三级标题；少于 3 节不渲染。
+ * 标题的 id 由 rehype 管线生成，与这里的 slug 对应。
+ */
+const toc = headings.filter(heading => heading.depth === 2 || heading.depth === 3);
+
+/** 篇幅与阅读时长：与正文统一口径 */
+const chars = countChars(post.body ?? "");
 
 let ogImageUrl: string | undefined;
 
@@ -59,6 +73,9 @@ const ogImage = ogImageUrl
 
 const layoutProps = {
   title: `${title} | ${SITE.title}`,
+  // 结构化数据要的是「文章自身的标题」，不带「| 站名」后缀
+  headline: title,
+  tags,
   author,
   description,
   pubDatetime,
@@ -100,11 +117,86 @@ const nextPost =
     >
       {title}
     </h1>
-    <div class="my-2 flex items-center gap-2">
+    <div class="my-2 flex flex-wrap items-center gap-2">
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
+      <span class="rounded border border-border px-2 py-0.5 text-xs">
+        <span class="opacity-70">篇幅</span>
+        <span class="ms-1">
+          {formatChars(chars)} · 约 {getReadingMinutes(chars)} 分钟
+        </span>
+      </span>
       <span aria-hidden="true" class="max-sm:hidden">|</span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
+    {
+      /* 正文目录：节数多时默认收起，免得把正文推到屏幕外 */
+      toc.length >= 3 && (
+        <nav
+          aria-label="本文目录"
+          data-pagefind-ignore
+          class="toc-inline mx-auto mt-8 max-w-app rounded border border-dashed border-border px-4 py-3"
+        >
+          <details class="group/toc" open={toc.length <= 8}>
+            <summary class="flex cursor-pointer list-none items-baseline gap-2 [&::-webkit-details-marker]:hidden">
+              <span class="text-sm font-medium">本文目录</span>
+              <sup class="text-xs opacity-70">{toc.length} 节</sup>
+              <IconChevronRight class="ms-auto size-4 self-center transition-transform group-open/toc:rotate-90" />
+            </summary>
+            <ol class="mt-3 space-y-1.5 text-sm">
+              {toc.map(heading => (
+                <li class:list={["flex gap-2", { "ms-4": heading.depth === 3 }]}>
+                  <span aria-hidden="true" class="select-none opacity-70">
+                    ·
+                  </span>
+                  <a
+                    href={`#${heading.slug}`}
+                    class="opacity-80 decoration-dashed underline-offset-4 hover:text-accent hover:underline hover:opacity-100"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
+
+    {
+      /* 宽屏悬浮目录：仅在视口足够宽时显示，落在正文旁留白里，不挤压也不遮挡正文。
+         窄屏不显示（用上方内联目录）。 */
+      toc.length >= 3 && (
+        <aside
+          aria-label="本文目录"
+          data-pagefind-ignore
+          data-floating-toc
+          class="toc-floating"
+        >
+          <p class="toc-head">
+            <span>本文目录</span>
+            <span class="toc-count">{toc.length} 节</span>
+          </p>
+          <ol class="toc-list">
+            {toc.map(heading => (
+              <li class:list={["toc-item", { "toc-h2": heading.depth === 2 }]}>
+                <a
+                  href={`#${heading.slug}`}
+                  class:list={["toc-link", { "toc-sub": heading.depth === 3 }]}
+                  title={heading.text}
+                >
+                  <IconChevronRight
+                    class="toc-marker size-3 flex-none"
+                    aria-hidden="true"
+                  />
+                  <span class="toc-text">{heading.text}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )
+    }
+
     <article
       id="article"
       class="app-prose mx-auto mt-8 max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
@@ -163,6 +255,108 @@ const nextPost =
   <Footer />
 </Layout>
 
+<style>
+  /* 宽屏悬浮目录：默认隐藏，仅在视口足够宽（≥1824px）时显示。
+     max-w-app 在 2xl 为 1280px，此时右侧留白足以容纳侧栏而不挤压/遮挡正文。 */
+  .toc-floating {
+    display: none;
+  }
+  @media (min-width: 1824px) {
+    .toc-floating {
+      display: block;
+      position: fixed;
+      top: 6rem;
+      /* 左边界锚在正文右缘外侧 1.5rem，宽度跟着剩余留白自适应，最多 18rem */
+      left: calc(50% + 640px + 1.5rem);
+      width: min(18rem, calc(50% - 680px));
+      max-height: calc(100vh - 8rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .toc-floating::-webkit-scrollbar {
+      display: none;
+    }
+    /* 宽屏用悬浮目录，内联（会推低正文）的就不显示了 */
+    .toc-inline {
+      display: none;
+    }
+  }
+
+  .toc-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+  }
+  .toc-count {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  /* 每个二级标题之前空一点，把长清单切成「节」而不是连成一片灰墙 */
+  .toc-item.toc-h2 {
+    margin-top: 9px;
+  }
+  .toc-item.toc-h2:first-child {
+    margin-top: 0;
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 2px 4px 2px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    opacity: 0.85;
+    text-decoration: none;
+  }
+  .toc-link:hover {
+    color: var(--accent);
+    opacity: 1;
+  }
+  /* 三级标题：更小、更淡、再缩进一格 */
+  .toc-link.toc-sub {
+    padding-left: 12px;
+    font-size: 12.5px;
+    opacity: 0.6;
+  }
+  .toc-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 当前阅读到的节：箭头 + accent 文字。
+     箭头隐藏占位而非条件渲染，避免高亮切换时整行文字左右抖动。 */
+  .toc-marker {
+    margin-top: 4px;
+    visibility: hidden;
+  }
+  .toc-sub .toc-marker {
+    margin-top: 3px;
+  }
+  .toc-floating a.toc-active {
+    color: var(--accent);
+    opacity: 1;
+  }
+  .toc-floating a.toc-active .toc-marker {
+    visibility: visible;
+  }
+</style>
+
 <script is:inline data-astro-rerun>
   /** Create a progress indicator
    *  at the top */
@@ -212,7 +406,9 @@ const nextPost =
       document.querySelectorAll("h2, h3, h4, h5, h6")
     );
     for (const heading of headings) {
-      heading.classList.add("group");
+      // w-fit/max-w-full：让标题盒紧贴文字（# 锚点链接在流内，宽度也计入），
+      // 于是 group-hover 的触发范围是「标题文字 + 锚点」，而不是整行标题的空白区域。
+      heading.classList.add("group", "w-fit", "max-w-full");
       const link = document.createElement("a");
       link.className =
         "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
@@ -282,4 +478,79 @@ const nextPost =
   document.addEventListener("astro:after-swap", () =>
     window.scrollTo({ left: 0, top: 0, behavior: "instant" })
   );
+
+  /** 宽屏悬浮目录：高亮当前阅读到的节（scroll-spy）。
+   *  按位置确定性地选「顶部已越过活动线的最后一个标题」，点击时立即高亮对应项。 */
+  (function () {
+    var state = window.__tocSpy || (window.__tocSpy = { scroll: null, bound: false });
+
+    function initFloatingTocSpy() {
+      if (state.scroll) {
+        window.removeEventListener("scroll", state.scroll);
+        state.scroll = null;
+      }
+      var toc = document.querySelector("[data-floating-toc]");
+      if (!toc) return;
+      var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+      var pairs = [];
+      for (const link of links) {
+        var id = decodeURIComponent(link.getAttribute("href").slice(1));
+        var el = document.getElementById(id);
+        if (el) pairs.push({ el: el, link: link });
+      }
+      if (!pairs.length) return;
+
+      // 活动线：视口顶部往下一点（含 heading 的 scroll-margin-block:1rem ≈ 16px）
+      var ACTIVE_LINE = 24;
+      var ticking = false;
+
+      function computeActive() {
+        ticking = false;
+        // 滚到页面底部时，最后一节可能永远越不过活动线，强制选中最后一个
+        var atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2;
+        var current = null;
+        for (const pair of pairs) {
+          if (pair.el.getBoundingClientRect().top <= ACTIVE_LINE) current = pair.el;
+          else break;
+        }
+        if (atBottom) current = pairs[pairs.length - 1].el;
+        for (const link of links) link.classList.remove("toc-active");
+        var hit = pairs.find(pair => pair.el === current);
+        if (hit) {
+          hit.link.classList.add("toc-active");
+          // 只改侧栏的 scrollTop，不用 scrollIntoView —— 后者会连带滚页面
+          var box = toc.getBoundingClientRect();
+          var row = hit.link.getBoundingClientRect();
+          if (row.top < box.top) toc.scrollTop += row.top - box.top - 8;
+          else if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom + 8;
+        }
+      }
+
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(computeActive);
+        }
+      }
+      state.scroll = onScroll;
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      for (const pair of pairs) {
+        pair.link.addEventListener("click", () => {
+          for (const link of links) link.classList.remove("toc-active");
+          pair.link.classList.add("toc-active");
+        });
+      }
+
+      computeActive();
+    }
+
+    initFloatingTocSpy();
+    if (!state.bound) {
+      document.addEventListener("astro:page-load", initFloatingTocSpy);
+      state.bound = true;
+    }
+  })();
 </script>

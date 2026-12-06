@@ -36,6 +36,8 @@ html[data-theme="dark"] {
   }
   html {
     @apply overflow-y-scroll scroll-smooth;
+    /* 滚动条消失时（弹窗锁滚动）预留槽位，避免整页内容横向位移 */
+    scrollbar-gutter: stable;
   }
   body {
     @apply flex min-h-svh flex-col bg-background font-mono text-foreground selection:bg-accent/75 selection:text-background;
@@ -48,9 +50,33 @@ html[data-theme="dark"] {
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  section,
-  footer {
+  /* 只给页面级 section / footer 加容器：它们直接挂在 body 上、自己没有宽度约束。
+     内层 section 已经在 Main 的 `mx-auto max-w-app px-4` 里，
+     再加一层 px-4 会让内容比页面标题多缩进 16px。 */
+  body > section,
+  body > footer {
     @apply mx-auto max-w-app px-4;
+  }
+
+  /* 尊重系统的「减少动态效果」偏好：
+     平滑滚动、过渡与视图过渡动画一律关闭，避免前庭不适 */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 }
 

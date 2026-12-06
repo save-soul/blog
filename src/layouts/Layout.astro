@@ -16,6 +16,12 @@ export interface Props {
   pubDatetime?: Date;
   modDatetime?: Date | null;
   scrollSmooth?: boolean;
+  /** 条目自身标题（不含「| 站名」后缀），结构化数据的 headline 用它 */
+  headline?: string;
+  /** 条目标签，写进结构化数据的 keywords */
+  tags?: string[];
+  /** 页面是否不该被索引（搜索页、404 这类页面用） */
+  noindex?: boolean;
 }
 
 const {
@@ -29,25 +35,73 @@ const {
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
+  headline = title,
+  tags,
+  noindex = false,
 } = Astro.props;
 
 const socialImageURL = new URL(ogImage, Astro.url);
+const canonicalHref = new URL(canonicalURL, Astro.url).href;
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: `${title}`,
-  image: `${socialImageURL}`,
-  datePublished: `${pubDatetime?.toISOString()}`,
-  ...(modDatetime && { dateModified: modDatetime.toISOString() }),
-  author: [
-    {
-      "@type": "Person",
-      name: `${author}`,
-      ...(profile && { url: profile }),
-    },
-  ],
+/** 站点自身的标识，作为分享图与结构化数据的 publisher */
+const publisher = {
+  "@type": "Organization",
+  name: SITE.title,
+  url: SITE.website,
+  logo: {
+    "@type": "ImageObject",
+    url: new URL("/favicon.png", SITE.website).href,
+  },
 };
+
+/**
+ * 条目页输出 BlogPosting，其余页面输出 WebSite。
+ * 原先全站硬套 BlogPosting，列表页没有 pubDatetime，
+ * 会序列化出 `"datePublished":"undefined"` 这种非法值。
+ */
+const structuredData = pubDatetime
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline,
+      description,
+      image: [socialImageURL.href],
+      datePublished: pubDatetime.toISOString(),
+      dateModified: (modDatetime ?? pubDatetime).toISOString(),
+      author: [
+        {
+          "@type": "Person",
+          name: author,
+          ...(profile && { url: profile }),
+        },
+      ],
+      publisher,
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalHref },
+      url: canonicalHref,
+      inLanguage: SITE.lang,
+      ...(tags?.length ? { keywords: tags.join(", ") } : {}),
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE.title,
+      alternateName: SITE.subtitle,
+      description: SITE.desc,
+      url: new URL("/", SITE.website).href,
+      inLanguage: SITE.lang,
+      publisher,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: new URL(
+            "/search/?q={search_term_string}",
+            SITE.website
+          ).href,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    };
 ---
 
 <!doctype html>
@@ -63,8 +117,9 @@ const structuredData = {
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <link rel="canonical" href={canonicalURL} />
+    <link rel="canonical" href={canonicalHref} />
     <meta name="generator" content={Astro.generator} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
 
     <!-- General Meta Tags -->
     <title>{title}</title>
@@ -75,10 +130,16 @@ const structuredData = {
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={pubDatetime ? "article" : "website"} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content={SITE.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:url" content={canonicalHref} />
     <meta property="og:image" content={socialImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={headline} />
 
     <!-- Article Published/Modified time -->
     {
@@ -90,20 +151,21 @@ const structuredData = {
       )
     }
     {
-      modDatetime && (
+      pubDatetime && (
         <meta
           property="article:modified_time"
-          content={modDatetime.toISOString()}
+          content={(modDatetime ?? pubDatetime).toISOString()}
         />
       )
     }
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={socialImageURL} />
+    <!-- Twitter（Twitter 读的是 name= 而不是 property=） -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalHref} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageURL} />
+    <meta name="twitter:image:alt" content={headline} />
 
     <!-- Google JSON-LD Structured data -->
     <script
