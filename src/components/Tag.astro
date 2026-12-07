@@ -15,7 +15,7 @@ const { tag, tagName, count, size = "sm" } = Astro.props;
   <li> 一旦成为 grid/flex 的子项就会被块化，宽度可能撑满整列。
   那样 hover 变色范围会大于可点击范围，鼠标落在空白处也变色。
 */}
-<li class:list={["inline-block", size === "sm" ? "my-1" : "mx-1 my-3"]}>
+<li class="inline-block">
   <a
     href={`/tags/${tag}/`}
     transition:name={tag}

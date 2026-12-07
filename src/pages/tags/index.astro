@@ -18,7 +18,7 @@ const tags = getUniqueTags(posts);
   <Main pageTitle="标签" pageDesc="文章中使用的所有标签">
     {
       tags.length > 0 ? (
-        <ul class="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+        <ul class="flex flex-wrap gap-x-6 gap-y-3">
           {tags.map(({ tag, tagName, count }) => (
             <Tag {tag} {tagName} {count} size="lg" />
           ))}
