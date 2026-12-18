@@ -277,13 +277,22 @@ const nextPost =
       display: block;
       position: fixed;
       top: 6rem;
-      /* 左边界锚在正文右缘外侧 1.5rem，宽度跟着剩余留白自适应，最多 18rem */
-      left: calc(50% + 640px + 1.5rem);
-      width: min(18rem, calc(50% - 680px));
+      /* 正文半宽跟随 max-w-app（2xl = 80rem = 1280px，半宽 40rem）；视口较窄时
+         退化为 calc(50vw - 1rem)。以后调整 max-w-app 只需改这里的 40rem。 */
+      --post-half: min(40rem, calc(50vw - 1rem));
+      --toc-gap: 1.5rem;
+      --toc-edge: 1.5rem;
+      left: calc(50% + var(--post-half) + var(--toc-gap));
+      width: min(
+        18rem,
+        calc(50vw - var(--post-half) - var(--toc-gap) - var(--toc-edge))
+      );
       max-height: calc(100vh - 8rem);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
+      /* 兜底：让侧栏按自身可用宽度降级（见下方 @container）。 */
+      container-type: inline-size;
     }
     .toc-floating::-webkit-scrollbar {
       display: none;
@@ -291,6 +300,20 @@ const nextPost =
     /* 宽屏用悬浮目录，内联（会推低正文）的就不显示了 */
     .toc-inline {
       display: none;
+    }
+
+    /* 侧栏可用宽度被压得太窄时，精简次要信息，避免挤成一堵灰墙。
+       注意：@container 内只写后代选择器，容器本身不能被查询选中。 */
+    @container (max-width: 9rem) {
+      .toc-count {
+        display: none;
+      }
+      .toc-sub {
+        display: none;
+      }
+      .toc-link {
+        font-size: 12px;
+      }
     }
   }
 
@@ -516,93 +539,93 @@ const nextPost =
     window.scrollTo({ left: 0, top: 0, behavior: "instant" })
   );
 
-  /** 宽屏悬浮目录：高亮当前阅读到的节（scroll-spy）。
-   *  按位置确定性地选「顶部已越过活动线的最后一个标题」，点击时立即高亮对应项。 */
-  (function () {
-    var state = window.__tocSpy || (window.__tocSpy = { scroll: null, bound: false });
+  /** 悬浮目录 scroll-spy + 目录底部返回顶部，统一走一套 cleanup 生命周期。
+   *  参考官方组件：每次初始化先撤销上一次的监听，告别全局标志位防重复；
+   *  view transition 换页前也主动清理，避免监听器堆积。 */
+  var tocCleanup;
 
-    function initFloatingTocSpy() {
-      if (state.scroll) {
-        window.removeEventListener("scroll", state.scroll);
-        state.scroll = null;
-      }
-      var toc = document.querySelector("[data-floating-toc]");
-      if (!toc) return;
-      var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
-      var pairs = [];
-      for (const link of links) {
-        var id = decodeURIComponent(link.getAttribute("href").slice(1));
-        var el = document.getElementById(id);
-        if (el) pairs.push({ el: el, link: link });
-      }
-      if (!pairs.length) return;
+  function initToc() {
+    tocCleanup?.();
+    tocCleanup = undefined;
 
-      // 活动线：视口顶部往下一点（含 heading 的 scroll-margin-block:1rem ≈ 16px）
-      var ACTIVE_LINE = 24;
-      var ticking = false;
+    var toc = document.querySelector("[data-floating-toc]");
+    var backBtn = document.querySelector("[data-toc-back-to-top]");
+    if (!toc || !backBtn) return;
 
-      function computeActive() {
-        ticking = false;
-        // 滚到页面底部时，最后一节可能永远越不过活动线，强制选中最后一个
-        var atBottom =
-          window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 2;
-        var current = null;
-        for (const pair of pairs) {
-          if (pair.el.getBoundingClientRect().top <= ACTIVE_LINE) current = pair.el;
-          else break;
-        }
-        if (atBottom) current = pairs[pairs.length - 1].el;
-        for (const link of links) link.classList.remove("toc-active");
-        var hit = pairs.find(pair => pair.el === current);
-        if (hit) {
-          hit.link.classList.add("toc-active");
-          // 只改侧栏的 scrollTop，不用 scrollIntoView —— 后者会连带滚页面
-          var box = toc.getBoundingClientRect();
-          var row = hit.link.getBoundingClientRect();
-          if (row.top < box.top) toc.scrollTop += row.top - box.top - 8;
-          else if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom + 8;
-        }
-      }
+    var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+    var pairs = [];
+    for (const link of links) {
+      var id = decodeURIComponent(link.getAttribute("href").slice(1));
+      var el = document.getElementById(id);
+      if (el) pairs.push({ el: el, link: link });
+    }
+    if (!pairs.length) return;
 
-      function onScroll() {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(computeActive);
-        }
-      }
-      state.scroll = onScroll;
-      window.addEventListener("scroll", onScroll, { passive: true });
+    // 活动线：视口顶部往下一点（含 heading 的 scroll-margin-block:1rem ≈ 16px）
+    var ACTIVE_LINE = 24;
+    var ticking = false;
+    var frame = 0;
 
+    function computeActive() {
+      ticking = false;
+      // 滚到页面底部时，最后一节可能永远越不过活动线，强制选中最后一个
+      var atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      var current = null;
       for (const pair of pairs) {
-        pair.link.addEventListener("click", () => {
-          for (const link of links) link.classList.remove("toc-active");
-          pair.link.classList.add("toc-active");
-        });
+        if (pair.el.getBoundingClientRect().top <= ACTIVE_LINE) current = pair.el;
+        else break;
       }
-
-      computeActive();
+      if (atBottom) current = pairs[pairs.length - 1].el;
+      for (const link of links) link.classList.remove("toc-active");
+      var hit = pairs.find(pair => pair.el === current);
+      if (hit) {
+        hit.link.classList.add("toc-active");
+        // 只改侧栏的 scrollTop，不用 scrollIntoView —— 后者会连带滚页面
+        var box = toc.getBoundingClientRect();
+        var row = hit.link.getBoundingClientRect();
+        if (row.top < box.top) toc.scrollTop += row.top - box.top - 8;
+        else if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom + 8;
+      }
     }
 
-    initFloatingTocSpy();
-    if (!state.bound) {
-      document.addEventListener("astro:page-load", initFloatingTocSpy);
-      state.bound = true;
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        frame = requestAnimationFrame(computeActive);
+      }
     }
-  })();
 
-  /** 目录底部的返回顶部按钮：复用平滑滚动偏好，回到页面顶部 */
-  function bindTocBackToTop() {
-    var btn = document.querySelector("[data-toc-back-to-top]");
-    if (!btn) return;
-    btn.addEventListener("click", () => {
+    var onClick = () => {
+      for (const link of links) link.classList.remove("toc-active");
+    };
+    for (const pair of pairs) {
+      pair.link.addEventListener("click", onClick);
+    }
+
+    var onBackToTop = () => {
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({
         left: 0,
         top: 0,
         behavior: reduce ? "instant" : "smooth",
       });
-    });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    backBtn.addEventListener("click", onBackToTop);
+    computeActive();
+
+    tocCleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      backBtn.removeEventListener("click", onBackToTop);
+      for (const pair of pairs) pair.link.removeEventListener("click", onClick);
+      cancelAnimationFrame(frame);
+    };
   }
-  bindTocBackToTop();
+
+  initToc();
+  document.addEventListener("astro:page-load", initToc);
+  document.addEventListener("astro:before-swap", () => tocCleanup?.());
 </script>
