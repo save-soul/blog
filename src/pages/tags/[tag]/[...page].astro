@@ -29,9 +29,12 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 const params = Astro.params;
 const { tag } = params;
 const { page, tagName } = Astro.props;
+
+// 每个标签页给独立 description，避免落到默认 SITE.desc 造成全站重复
+const pageDesc = `所有带有“${tagName}”标签的文章，按发布时间倒序排列。当前为第 ${page.currentPage} 页，共 ${page.lastPage} 页。`;
 ---
 
-<Layout title={`标签: ${tagName} | ${SITE.title}`}>
+<Layout title={`标签: ${tagName} | ${SITE.title}`} description={pageDesc}>
   <Header />
   <Main
     pageTitle={[`标签:`, `${tagName}`]}

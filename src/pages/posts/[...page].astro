@@ -16,9 +16,12 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
+
+// 分页页共用一套文案，带上页码让每页 description 唯一，避免被判定为重复描述
+const pageDesc = `博客文章列表页面，分页显示所有已发布文章，按时间倒序排列。当前为第 ${page.currentPage} 页，共 ${page.lastPage} 页。`;
 ---
 
-<Layout title={`文章 | ${SITE.title}`} description="博客文章列表页面，分页显示所有已发布文章，按时间倒序排列。">
+<Layout title={`文章 | ${SITE.title}`} description={pageDesc}>
   <Header />
   <Main pageTitle="文章" pageDesc="我发布的所有文章">
     <ul>
