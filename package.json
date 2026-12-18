@@ -7,6 +7,7 @@
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
     "sync": "astro sync",
+    "fonts:og": "bun run scripts/sync-og-fonts.ts",
     "astro": "astro",
     "format:check": "prettier --check .",
     "format": "prettier --write .",

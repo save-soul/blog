@@ -7,7 +7,7 @@ export const SITE = {
   title: "蓝色的海角",
   subtitle:"知识学习与分享",
   keywords: "学习记录, 知识分享, 经验总结, 个人成长, 阅读笔记, 学习思考, 知识积累",
-  ogImage: "likeit-og.jpg",
+  ogImage: "likeit-og.jpeg",
   lightAndDarkMode: true,
   postPerIndex: 8,
   postPerPage: 8,
