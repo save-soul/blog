@@ -571,10 +571,15 @@ const nextPost =
   /** Attaches links to headings in the document,
    *  allowing sharing of sections easily */
   function addHeadingLinks() {
+    // 只处理文章正文里带 id 的标题：视图切换后脚本会在站内页面复用，
+    // 大事记/关于等页面的标题没有锚点目标，不能挂上无效的 href="#"。
+    const article = document.querySelector("article.app-prose");
+    if (!article) return;
     const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
+      article.querySelectorAll("h2, h3, h4, h5, h6")
     );
     for (const heading of headings) {
+      if (!heading.id || heading.querySelector(".heading-link")) continue;
       // w-fit/max-w-full：让标题盒紧贴文字（# 锚点链接在流内，宽度也计入），
       // 于是 group-hover 的触发范围是「标题文字 + 锚点」，而不是整行标题的空白区域。
       heading.classList.add("group", "w-fit", "max-w-full");
@@ -797,6 +802,8 @@ const nextPost =
   /** 统一生命周期：每次换页初始化，换页前撤销全局监听与临时 DOM */
   function initPostScripts() {
     cleanupPostScripts();
+    // 文章页脚本（进度条、标题锚点、代码复制、目录）只在文章正文存在时运行
+    if (!document.querySelector("article.app-prose")) return;
     createProgressBar();
     addHeadingLinks();
     attachCopyButtons();
