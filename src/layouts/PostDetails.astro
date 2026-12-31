@@ -551,7 +551,6 @@ const nextPost =
     // Append the progress container to the document body or any other desired parent element
     document.body.appendChild(progressContainer);
   }
-  createProgressBar();
 
   /** Update the progress bar
    *  when user scrolls */
@@ -595,7 +594,6 @@ const nextPost =
       heading.appendChild(link);
     }
   }
-  addHeadingLinks();
 
   /** Attaches copy buttons to code blocks in the document,
    * allowing users to copy code easily. */
@@ -606,6 +604,8 @@ const nextPost =
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
+      // 幂等：已经挂过复制按钮的代码块不再重复包裹
+      if (codeBlock.querySelector(".copy-code")) continue;
       const wrapper = document.createElement("div");
       wrapper.style.position = "relative";
 
@@ -648,7 +648,6 @@ const nextPost =
       }, 700);
     }
   }
-  attachCopyButtons();
 
   /** 目录 scroll-spy、窄屏浮层开关与返回顶部，统一走一套 cleanup 生命周期。
    *  参考官方组件：每次初始化先撤销上一次的监听，告别全局标志位防重复；
