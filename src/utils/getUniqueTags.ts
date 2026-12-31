@@ -1,6 +1,6 @@
-import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "./slugify";
 import postFilter from "./postFilter";
+import type { BlogPost } from "./types";
 
 export interface Tag {
   tag: string;
@@ -10,7 +10,7 @@ export interface Tag {
 }
 
 /** 汇总全站标签：按使用频次倒序，写得最多的主题排在最前 */
-const getUniqueTags = (posts: CollectionEntry<"blog">[]): Tag[] => {
+const getUniqueTags = <T extends BlogPost>(posts: T[]): Tag[] => {
   const counter = new Map<string, Tag>();
 
   for (const post of posts.filter(postFilter)) {

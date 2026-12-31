@@ -1,7 +1,7 @@
-import type { CollectionEntry } from "astro:content";
 import { SITE } from "@/config";
+import type { BlogPost } from "./types";
 
-const postFilter = ({ data }: CollectionEntry<"blog">) => {
+const postFilter = ({ data }: BlogPost) => {
   const isPublishTimePassed =
     Date.now() >
     new Date(data.pubDatetime).getTime() - SITE.scheduledPostMargin;

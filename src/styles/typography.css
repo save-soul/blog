@@ -75,7 +75,7 @@
     }
 
     blockquote {
-      @apply border-s-accent/80 break-words opacity-80;
+      @apply border-s-accent/80 break-words text-foreground opacity-80;
     }
 
     details {

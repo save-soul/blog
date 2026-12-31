@@ -8,6 +8,7 @@ import IconFacebook from "@/assets/icons/IconFacebook.svg";
 import IconTelegram from "@/assets/icons/IconTelegram.svg";
 import IconPinterest from "@/assets/icons/IconPinterest.svg";
 import { SITE } from "@/config";
+import { getSiteTitle, useTranslations, type Lang } from "@/i18n/utils";
 
 interface Social {
   name: string;
@@ -16,68 +17,44 @@ interface Social {
   icon: (_props: Props) => Element;
 }
 
-export const SOCIALS: Social[] = [
-  {
-    name: "GitHub",
-    href: "https://github.com/save-soul",
-    linkTitle: `${SITE.title} 的 GitHub`,
-    icon: IconGitHub,
-  },
-  {
-    name: "X",
-    href: "https://x.com/",
-    linkTitle: `${SITE.title} 的 X`,
-    icon: IconBrandX,
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/in/",
-    linkTitle: `${SITE.title} 的 LinkedIn`,
-    icon: IconLinkedin,
-  },
-  {
-    name: "邮箱",
-    href: "mailto:save_soul@outlook.com",
-    linkTitle: `发送邮件给 ${SITE.title}`,
-    icon: IconMail,
-  },
-] as const;
+const socialDefs = [
+  { name: "GitHub", href: "https://github.com/save-soul", key: "social.github" as const, icon: IconGitHub },
+  { name: "X", href: "https://x.com/", key: "social.x" as const, icon: IconBrandX },
+  { name: "LinkedIn", href: "https://www.linkedin.com/in/", key: "social.linkedin" as const, icon: IconLinkedin },
+  { name: "Email", href: "mailto:save_soul@outlook.com", key: "social.email" as const, icon: IconMail },
+];
 
-export const SHARE_LINKS: Social[] = [
-  {
-    name: "WhatsApp",
-    href: "https://wa.me/?text=",
-    linkTitle: `通过 WhatsApp 分享文章`,
-    icon: IconWhatsapp,
-  },
-  {
-    name: "Facebook",
-    href: "https://www.facebook.com/sharer.php?u=",
-    linkTitle: `在 Facebook 上分享文章`,
-    icon: IconFacebook,
-  },
-  {
-    name: "X",
-    href: "https://x.com/intent/post?url=",
-    linkTitle: `在 X 上分享文章`,
-    icon: IconBrandX,
-  },
-  {
-    name: "Telegram",
-    href: "https://t.me/share/url?url=",
-    linkTitle: `通过 Telegram 分享文章`,
-    icon: IconTelegram,
-  },
-  {
-    name: "Pinterest",
-    href: "https://pinterest.com/pin/create/button/?url=",
-    linkTitle: `在 Pinterest 上分享文章`,
-    icon: IconPinterest,
-  },
-  {
-    name: "邮箱",
-    href: "mailto:?subject=See%20this%20post&body=",
-    linkTitle: `通过邮件分享文章`,
-    icon: IconMail,
-  },
-] as const;
+const shareDefs = [
+  { name: "WhatsApp", href: "https://wa.me/?text=", key: "share.whatsapp" as const, icon: IconWhatsapp },
+  { name: "Facebook", href: "https://www.facebook.com/sharer.php?u=", key: "share.facebook" as const, icon: IconFacebook },
+  { name: "X", href: "https://x.com/intent/post?url=", key: "share.x" as const, icon: IconBrandX },
+  { name: "Telegram", href: "https://t.me/share/url?url=", key: "share.telegram" as const, icon: IconTelegram },
+  { name: "Pinterest", href: "https://pinterest.com/pin/create/button/?url=", key: "share.pinterest" as const, icon: IconPinterest },
+  { name: "Email", href: "mailto:?subject=See%20this%20post&body=", key: "share.email" as const, icon: IconMail },
+];
+
+export function getSocials(lang: Lang): Social[] {
+  const title = getSiteTitle(lang);
+  const t = useTranslations(lang);
+  return socialDefs.map(({ name, href, key, icon }) => ({
+    name,
+    href,
+    linkTitle:
+      key === "social.email" ? `${t(key)} ${title}` : `${title} ${t(key)}`,
+    icon,
+  }));
+}
+
+export function getShareLinks(lang: Lang): Social[] {
+  const t = useTranslations(lang);
+  return shareDefs.map(({ name, href, key, icon }) => ({
+    name,
+    href,
+    linkTitle: t(key),
+    icon,
+  }));
+}
+
+/** 中文默认导出，供仅需数量判断的场景使用 */
+export const SOCIALS = getSocials("zh");
+export const SHARE_LINKS = getShareLinks("zh");

@@ -1,7 +1,7 @@
-import type { CollectionEntry } from "astro:content";
 import postFilter from "./postFilter";
+import type { BlogPost } from "./types";
 
-const getSortedPosts = (posts: CollectionEntry<"blog">[]) => {
+const getSortedPosts = <T extends BlogPost>(posts: T[]): T[] => {
   // 复制后再排序：避免直接改动调用方传入的数组，产生隐式副作用
   return [...posts]
     .filter(postFilter)

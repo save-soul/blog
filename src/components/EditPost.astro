@@ -1,15 +1,17 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import IconEdit from "@/assets/icons/IconEdit.svg";
 import { SITE } from "@/config";
+import { tFor } from "@/i18n/utils";
+import type { BlogPost } from "@/utils/types";
 
 export interface Props {
-  hideEditPost?: CollectionEntry<"blog">["data"]["hideEditPost"];
+  hideEditPost?: BlogPost["data"]["hideEditPost"];
   class?: string;
-  post: CollectionEntry<"blog">;
+  post: BlogPost;
 }
 
 const { hideEditPost, post, class: className = "" } = Astro.props;
+const { t } = tFor(Astro);
 
 const href = `${SITE.editPost.url}${post.filePath}`;
 const showEditPost =
@@ -28,7 +30,7 @@ const showEditPost =
       ]}
     >
       <IconEdit class="inline-block" />
-      <span>{SITE.editPost.text}</span>
+      <span>{t("editPost.text")}</span>
     </a>
   )
 }

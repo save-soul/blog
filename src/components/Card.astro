@@ -1,10 +1,10 @@
 ---
 import { slugifyStr } from "@/utils/slugify";
-import type { CollectionEntry } from "astro:content";
+import type { BlogPost } from "@/utils/types";
 import { getPath } from "@/utils/getPath";
 import Datetime from "./Datetime.astro";
 
-export interface Props extends CollectionEntry<"blog"> {
+export interface Props extends BlogPost {
   variant?: "h2" | "h3";
 }
 

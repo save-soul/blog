@@ -11,9 +11,14 @@ import getSortedPosts from "@/utils/getSortedPosts";
 import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import { SITE } from "@/config";
-import { SOCIALS } from "@/constants";
+import { getSocials } from "@/constants";
+import { getSiteInfo, localizePath, tFor } from "@/i18n/utils";
+import postFilter from "@/utils/postFilter";
 
-const posts = await getCollection("blog");
+const { lang, t } = tFor(Astro);
+const site = getSiteInfo(lang);
+const socials = getSocials(lang);
+const posts = await getCollection("blog", postFilter);
 
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
@@ -26,33 +31,33 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
     id="main-content"
     tabindex="-1"
     data-layout="index"
+    data-home-url={localizePath("/", lang)}
     class="mx-auto w-full max-w-app px-4"
   >
     <section id="hero" class="pt-8 pb-6">
       <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        {SITE.welcome.title}
+        {site.welcomeTitle}
       </h1>
       <a
         target="_blank"
-        href="/rss.xml"
+        href={localizePath("/rss.xml", lang)}
         class="inline-block"
-        aria-label={SITE.welcome.rssLabel}
-        title={SITE.welcome.rssLabel}
+        aria-label={site.rssLabel}
+        title={site.rssLabel}
       >
         <IconRss
           width={20}
           height={20}
           class="scale-125 stroke-accent stroke-3 rtl:-rotate-90"
         />
-        <span class="sr-only">{SITE.welcome.rssLabel}</span>
+        <span class="sr-only">{site.rssLabel}</span>
       </a>
 
-      <p>{SITE.welcome.description}</p>
+      <p>{site.welcomeDesc}</p>
       {
-        // only display if at least one social link is enabled
-        SOCIALS.length > 0 && (
+        socials.length > 0 && (
           <div class="mt-4 flex flex-col sm:flex-row sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">社交媒体:</div>
+            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">{t("hero.socialMedia")}</div>
             <Socials />
           </div>
         )
@@ -65,7 +70,7 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
       featuredPosts.length > 0 && (
         <>
           <section id="featured" class="pt-12 pb-6">
-            <h2 class="text-2xl font-semibold tracking-wide">精选文章</h2>
+            <h2 class="text-2xl font-semibold tracking-wide">{t("hero.featured")}</h2>
             <ul>
               {featuredPosts.map(data => (
                 <Card variant="h3" {...data} />
@@ -80,7 +85,7 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
     {
       recentPosts.length > 0 && (
         <section id="recent-posts" class="pt-12 pb-6">
-            <h2 class="text-2xl font-semibold tracking-wide">最新文章</h2>
+            <h2 class="text-2xl font-semibold tracking-wide">{t("hero.recent")}</h2>
           <ul>
             {recentPosts.map(
               (data, index) =>
@@ -92,8 +97,8 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
     }
 
     <div class="my-8 text-center">
-      <LinkButton href="/posts/">
-        所有文章
+      <LinkButton href={localizePath("/posts/", lang)}>
+        {t("hero.allPosts")}
         <IconArrowRight class="inline-block rtl:-rotate-180" />
       </LinkButton>
     </div>
@@ -106,7 +111,10 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
       ?.dataset?.layout;
     if (indexLayout) {
-      sessionStorage.setItem("backUrl", "/");
+      sessionStorage.setItem(
+        "backUrl",
+        (document.querySelector("#main-content") as HTMLElement)?.dataset?.homeUrl || "/"
+      );
     }
   });
 </script>

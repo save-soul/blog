@@ -6,34 +6,30 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import postFilter from "@/utils/postFilter";
 import { SITE } from "@/config";
+import { getSiteTitle, tFor } from "@/i18n/utils";
+
+const { lang, t } = tFor(Astro);
 
 // Redirect to 404 page if `showArchives` config is false
 if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
 
-const posts = await getCollection("blog", ({ data }) => !data.draft);
+const posts = await getCollection("blog", postFilter);
 
-const months = [
-  "一月",
-  "二月", 
-  "三月",
-  "四月",
-  "五月",
-  "六月",
-  "七月",
-  "八月",
-  "九月",
-  "十月",
-  "十一月",
-  "十二月",
-];
+const months = Array.from({ length: 12 }, (_, i) =>
+  t(`archives.month.${i + 1}` as Parameters<typeof t>[0])
+);
 ---
 
-<Layout title={`归档 | ${SITE.title}`} description="博客文章归档页面，按年月组织显示所有已发布文章，便于查找历史内容。">
+<Layout
+  title={`${t("archives.title")} · ${getSiteTitle(lang)}`}
+  description={t("archives.desc")}
+>
   <Header />
-  <Main pageTitle="归档" pageDesc="我归档的所有文章">
+  <Main pageTitle={t("archives.title")} pageDesc={t("archives.pageDesc")}>
     {
       Object.entries(
         getPostsByGroupCondition(posts, post =>

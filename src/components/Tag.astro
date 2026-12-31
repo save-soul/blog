@@ -1,4 +1,6 @@
 ---
+import { localizePath, tFor } from "@/i18n/utils";
+
 export interface Props {
   tag: string;
   tagName: string;
@@ -8,6 +10,7 @@ export interface Props {
 }
 
 const { tag, tagName, count, size = "sm" } = Astro.props;
+const { lang, t } = tFor(Astro);
 ---
 
 {/*
@@ -17,7 +20,7 @@ const { tag, tagName, count, size = "sm" } = Astro.props;
 */}
 <li class="inline-block">
   <a
-    href={`/tags/${tag}/`}
+    href={localizePath(`/tags/${tag}/`, lang)}
     transition:name={tag}
     class:list={[
       "relative inline-block hover:-top-0.5 hover:text-accent focus-visible:p-1 focus-visible:*:no-underline",
@@ -31,7 +34,7 @@ const { tag, tagName, count, size = "sm" } = Astro.props;
       ]}>#{tagName}</span
     >{
       count !== undefined && (
-        <sup class="ms-1.5 text-xs opacity-70" aria-label={`${count} 篇`}>
+        <sup class="ms-1.5 text-xs opacity-70" aria-label={`${count} ${t("tags.postCount")}`}>
           {count}
         </sup>
       )

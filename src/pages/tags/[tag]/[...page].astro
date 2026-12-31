@@ -9,10 +9,12 @@ import Card from "@/components/Card.astro";
 import Pagination from "@/components/Pagination.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
+import postFilter from "@/utils/postFilter";
 import { SITE } from "@/config";
+import { getSiteTitle, tFor } from "@/i18n/utils";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = await getCollection("blog");
+  const posts = await getCollection("blog", postFilter);
   const tags = getUniqueTags(posts);
 
   return tags.flatMap(({ tag, tagName }) => {
@@ -30,16 +32,25 @@ const params = Astro.params;
 const { tag } = params;
 const { page, tagName } = Astro.props;
 
+const { lang, t } = tFor(Astro);
 // 每个标签页给独立 description，避免落到默认 SITE.desc 造成全站重复
-const pageDesc = `所有带有“${tagName}”标签的文章，按发布时间倒序排列。当前为第 ${page.currentPage} 页，共 ${page.lastPage} 页。`;
+const pageDesc = t("tags.detailDesc")
+  .replace("{tag}", tagName)
+  .replace("{current}", String(page.currentPage))
+  .replace("{total}", String(page.lastPage));
+const titleWithName = t("tags.titleWithName").replace("{tag}", tagName);
 ---
 
-<Layout title={`标签: ${tagName} | ${SITE.title}`} description={pageDesc}>
+<Layout
+  title={`${titleWithName} · ${getSiteTitle(lang)}`}
+  description={pageDesc}
+  noindex
+>
   <Header />
   <Main
-    pageTitle={[`标签:`, `${tagName}`]}
+    pageTitle={[`${t("tags.title")}:`, `${tagName}`]}
     titleTransition={tag}
-    pageDesc={`所有带有“${tagName}”标签的文章`}
+    pageDesc={t("tags.detailShort").replace("{tag}", tagName)}
   >
     <h1 slot="title" transition:name={tag}>{`Tag:${tag}`}</h1>
     <ul>

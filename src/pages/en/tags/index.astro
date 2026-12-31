@@ -1,0 +1,37 @@
+---
+import { getCollection } from "astro:content";
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Tag from "@/components/Tag.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import getUniqueTags from "@/utils/getUniqueTags";
+import postFilter from "@/utils/postFilter";
+import { getSiteTitle, tFor } from "@/i18n/utils";
+
+const { lang, t } = tFor(Astro);
+const posts = await getCollection("blogEn", postFilter);
+
+const tags = getUniqueTags(posts);
+---
+
+<Layout
+  title={`${t("tags.title")} · ${getSiteTitle(lang)}`}
+  description={t("tags.desc")}
+>
+  <Header />
+  <Main pageTitle={t("tags.title")} pageDesc={t("tags.pageDesc")}>
+    {
+      tags.length > 0 ? (
+        <ul class="flex flex-wrap gap-x-6 gap-y-3">
+          {tags.map(({ tag, tagName, count }) => (
+            <Tag {tag} {tagName} {count} size="lg" />
+          ))}
+        </ul>
+      ) : (
+        <p class="text-sm opacity-75">{t("tags.empty")}</p>
+      )
+    }
+  </Main>
+  <Footer />
+</Layout>

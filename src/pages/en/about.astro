@@ -1,0 +1,53 @@
+---
+import AboutLayout from "@/layouts/AboutLayout.astro";
+import { tFor } from "@/i18n/utils";
+
+const { t } = tFor(Astro);
+const frontmatter = {
+  title: t("about.title"),
+  description: t("about.desc"),
+};
+---
+
+<AboutLayout {frontmatter}>
+  <p>
+    Hello, and welcome to my blog. The name comes from Alexander Pushkin's poem{" "}
+    <em>The Prisoner</em> — the line "fly there, to that blue cape" struck a deep
+    chord in me.
+  </p>
+
+  <h2>Why this blog exists</h2>
+
+  <p>As the poem describes:</p>
+
+  <blockquote>
+    I sit behind the iron bars<br />
+    Of a damp and gloomy prison;<br />
+    A young eagle, raised in captivity,<br />
+    Keeps me gloomy company.<br />
+    He pecks his bloody food beneath the window,<br />
+    He pecks, and casts it off, and gazes out,<br />
+    As though he felt the same despair as I.<br />
+    He calls to me with glance and cry:<br />
+    "Let us fly away — we were born free!<br />
+    Fly to the bright hills beyond the storm clouds,<br />
+    Fly to that blue cape far away,<br />
+    Where only the wind dances... and I!"<br />
+  </blockquote>
+
+  <p>
+    The image Pushkin draws — a prisoner and a young eagle both longing for
+    freedom, both gazing toward that blue cape — is what inspired me to start
+    this blog. By sharing technical insights, reflections on life, and creative
+    ideas, I hope to open a space of mental freedom for my readers. Even in a
+    restless world, we can keep the eagle's yearning for a wider horizon alive.
+  </p>
+
+  <h2>Interests</h2>
+
+  <ul>
+    <li>Programming and exploring new technology</li>
+    <li>Reading classic literature</li>
+    <li>Nature and travel</li>
+  </ul>
+</AboutLayout>

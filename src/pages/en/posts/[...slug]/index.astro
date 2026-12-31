@@ -1,0 +1,28 @@
+---
+import { getCollection } from "astro:content";
+import PostDetails from "@/layouts/PostDetails.astro";
+import type { BlogPost } from "@/utils/types";
+import getSortedPosts from "@/utils/getSortedPosts";
+import postFilter from "@/utils/postFilter";
+import { getPath } from "@/utils/getPath";
+
+export interface Props {
+  post: BlogPost;
+}
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blogEn", postFilter);
+  return posts.map(post => ({
+    params: { slug: getPath(post.id, post.filePath, false) },
+    props: { post },
+    cacheKey: post.digest,
+  }));
+}
+
+const { post } = Astro.props;
+
+const posts = await getCollection("blogEn", postFilter);
+const sortedPosts = getSortedPosts(posts);
+---
+
+<PostDetails post={post} posts={sortedPosts} />

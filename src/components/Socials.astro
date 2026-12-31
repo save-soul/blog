@@ -1,5 +1,6 @@
 ---
-import { SOCIALS } from "@/constants";
+import { getSocials } from "@/constants";
+import { getLangFromAstro } from "@/i18n/utils";
 import LinkButton from "./LinkButton.astro";
 
 export interface Props {
@@ -7,11 +8,12 @@ export interface Props {
 }
 
 const { centered = false } = Astro.props;
+const socials = getSocials(getLangFromAstro(Astro));
 ---
 
 <div class:list={["flex-wrap justify-center gap-1", { flex: centered }]}>
   {
-    SOCIALS.map(social => (
+    socials.map(social => (
       <LinkButton
         href={social.href}
         class="p-2 hover:rotate-6 sm:p-1"

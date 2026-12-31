@@ -1,6 +1,9 @@
 ---
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import { tFor } from "@/i18n/utils";
+
+const { t } = tFor(Astro);
 ---
 
 <div
@@ -27,15 +30,18 @@ import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
     <IconChevronLeft class="inline-block rotate-90 md:hidden" />
     <span class="sr-only text-sm group-hover:text-accent md:not-sr-only">
       <IconArrowNarrowUp class="inline-block size-4" />
-      返回顶部
+      {t("main.backToTop")}
     </span>
   </button>
 </div>
 
-<script is:inline data-astro-rerun>
+<script>
+  let cleanup = null;
+
   /** Scrolls the document to the top when
    * the "Back to Top" button is clicked. */
   function backToTop() {
+    cleanup?.();
     const rootElement = document.documentElement;
     const btnContainer = document.querySelector("#btt-btn-container");
     const backToTopBtn = document.querySelector("[data-button='back-to-top']");
@@ -45,10 +51,11 @@ import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
       return;
 
     // Attach click event handler for back-to-top button
-    backToTopBtn.addEventListener("click", () => {
+    const onClick = () => {
       document.body.scrollTop = 0; // For Safari
       document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
-    });
+    };
+    backToTopBtn.addEventListener("click", onClick);
 
     // Handle button visibility according to scroll position
     let lastVisible = null;
@@ -74,15 +81,26 @@ import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
     }
 
     let ticking = false;
-    document.addEventListener("scroll", () => {
+    let frame = 0;
+    const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(() => {
           handleScroll();
           ticking = false;
         });
         ticking = true;
       }
-    });
+    };
+    document.addEventListener("scroll", onScroll, { passive: true });
+    handleScroll();
+
+    cleanup = () => {
+      document.removeEventListener("scroll", onScroll);
+      backToTopBtn.removeEventListener("click", onClick);
+      cancelAnimationFrame(frame);
+    };
   }
-  backToTop();
+
+  document.addEventListener("astro:page-load", backToTop);
+  document.addEventListener("astro:before-swap", () => cleanup?.());
 </script>

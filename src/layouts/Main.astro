@@ -1,5 +1,6 @@
 ---
 import { SITE } from "@/config";
+import { localizePath, tFor } from "@/i18n/utils";
 
 interface StringTitleProp {
   pageTitle: string;
@@ -16,7 +17,8 @@ export type Props = StringTitleProp | ArrayTitleProp;
 
 const { props } = Astro;
 
-const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
+const { lang } = tFor(Astro);
+const backUrl = SITE.showBackButton ? Astro.url.pathname : localizePath("/", lang);
 ---
 <main
   data-backUrl={backUrl}

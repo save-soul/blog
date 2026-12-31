@@ -93,7 +93,7 @@ import loadGoogleFonts from "../loadGoogleFont";
 //       </div>
 //     </div>`;
 
-export default async post => {
+export default async (post, siteTitle = SITE.title) => {
   return satori(
     {
       type: "div",
@@ -203,7 +203,7 @@ export default async post => {
                             type: "span",
                             props: {
                               style: { overflow: "hidden", fontWeight: "bold" },
-                              children: SITE.title,
+                              children: siteTitle,
                             },
                           },
                         ],
@@ -222,7 +222,7 @@ export default async post => {
       height: 630,
       embedFont: true,
       fonts: await loadGoogleFonts(
-        post.data.title + post.data.author + SITE.title + "by"
+        post.data.title + post.data.author + siteTitle + "by"
       ),
     }
   );

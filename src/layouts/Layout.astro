@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client";
 import { SITE } from "@/config";
+import { getHreflangLinks, getLangFromAstro, getSiteInfo, localizePath } from "@/i18n/utils";
 import "@/styles/global.css";
 
 export interface Props {
@@ -22,23 +23,42 @@ export interface Props {
   tags?: string[];
   /** 页面是否不该被索引（搜索页、404 这类页面用） */
   noindex?: boolean;
+  /** 文章页对应的另一种语言路径，用于精确 hreflang */
+  alternateZh?: string;
+  alternateEn?: string;
+  /** 文章所属分区（如「开发 / Development」），写入 articleSection */
+  section?: string;
+  /** 是否为文章详情页：输出 BreadcrumbList 与 citation_* 引用元数据 */
+  isPost?: boolean;
 }
 
 const {
-  title = `${SITE.title} | ${SITE.subtitle}`,
+  title,
   author = SITE.author,
   profile = SITE.profile,
-  description = SITE.desc,
-  keywords = SITE.keywords,
+  description,
+  keywords,
   ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
   canonicalURL = new URL(Astro.url.pathname, Astro.url),
   pubDatetime,
   modDatetime,
   scrollSmooth = false,
-  headline = title,
+  headline,
   tags,
   noindex = false,
+  alternateZh,
+  alternateEn,
+  section,
+  isPost = false,
 } = Astro.props;
+
+const lang = getLangFromAstro(Astro);
+const site = getSiteInfo(lang);
+const resolvedTitle = title ?? `${site.title} · ${site.subtitle}`;
+const resolvedDescription = description ?? site.desc;
+const resolvedKeywords = keywords ?? site.keywords;
+const resolvedHeadline = headline ?? resolvedTitle;
+const hreflangs = getHreflangLinks(Astro.url.pathname, alternateZh, alternateEn);
 
 const socialImageURL = new URL(ogImage, Astro.url);
 const canonicalHref = new URL(canonicalURL, Astro.url).href;
@@ -46,13 +66,66 @@ const canonicalHref = new URL(canonicalURL, Astro.url).href;
 /** 站点自身的标识，作为分享图与结构化数据的 publisher */
 const publisher = {
   "@type": "Organization",
-  name: SITE.title,
+  name: site.title,
   url: SITE.website,
   logo: {
     "@type": "ImageObject",
-    url: new URL("/favicon.png", SITE.website).href,
+    url: new URL("/logo.png", SITE.website).href,
   },
 };
+
+/** 作者实体：sameAs 帮生成式引擎把不同站点的同一作者对齐 */
+const person = {
+  "@type": "Person",
+  name: author,
+  ...(profile && { url: profile }),
+  sameAs: [...SITE.authorSameAs],
+};
+
+/** 文章归属的博客实体 */
+const blogEntity = {
+  "@type": "Blog",
+  name: site.title,
+  description: site.desc,
+  url: new URL(localizePath("/", lang), SITE.website).href,
+  inLanguage: site.htmlLang,
+  publisher,
+};
+
+/** 文章页面包屑：首页 → 文章总览 → 当前文章，每级均为真实页面 */
+const breadcrumbList = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: site.title,
+      item: new URL(localizePath("/", lang), SITE.website).href,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: lang === "en" ? "Posts" : "文章",
+      item: new URL(localizePath("/posts/", lang), SITE.website).href,
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: resolvedHeadline,
+      item: canonicalHref,
+    },
+  ],
+};
+
+/** 默认 OG 与文章动态 OG 均为 1200×630；自定义图片尺寸未知时不虚报 */
+const defaultOgHref = new URL(
+  SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
+  SITE.website
+).href;
+const isStandardOg =
+  socialImageURL.href === defaultOgHref ||
+  socialImageURL.pathname.endsWith("/index.png");
 
 /**
  * 条目页输出 BlogPosting，其余页面输出 WebSite。
@@ -63,39 +136,41 @@ const structuredData = pubDatetime
   ? {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      headline,
-      description,
+      headline: resolvedHeadline,
+      description: resolvedDescription,
       image: [socialImageURL.href],
       datePublished: pubDatetime.toISOString(),
       dateModified: (modDatetime ?? pubDatetime).toISOString(),
-      author: [
-        {
-          "@type": "Person",
-          name: author,
-          ...(profile && { url: profile }),
-        },
-      ],
+      author: [person],
       publisher,
+      isPartOf: blogEntity,
+      ...(section ? { articleSection: section } : {}),
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "article p:first-of-type"],
+      },
       mainEntityOfPage: { "@type": "WebPage", "@id": canonicalHref },
       url: canonicalHref,
-      inLanguage: SITE.lang,
+      inLanguage: site.htmlLang,
       ...(tags?.length ? { keywords: tags.join(", ") } : {}),
     }
   : {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: SITE.title,
-      alternateName: SITE.subtitle,
-      description: SITE.desc,
-      url: new URL("/", SITE.website).href,
-      inLanguage: SITE.lang,
+      name: site.title,
+      alternateName: site.subtitle,
+      description: site.desc,
+      url: new URL(localizePath("/", lang), SITE.website).href,
+      inLanguage: site.htmlLang,
+      copyrightYear: new Date().getFullYear(),
+      creator: person,
       publisher,
       potentialAction: {
         "@type": "SearchAction",
         target: {
           "@type": "EntryPoint",
           urlTemplate: new URL(
-            "/search/?q={search_term_string}",
+            `${localizePath("/search/", lang)}?q={search_term_string}`,
             SITE.website
           ).href,
         },
@@ -107,8 +182,8 @@ const structuredData = pubDatetime
 <!doctype html>
 <html
   dir={SITE.dir}
-  lang=`${SITE.lang ?? "en"}`
-  class={`${scrollSmooth && "scroll-smooth"}`}
+  lang={site.htmlLang}
+  class={scrollSmooth ? "scroll-smooth" : undefined}
 >
   <head>
     <meta charset="UTF-8" />
@@ -119,28 +194,50 @@ const structuredData = pubDatetime
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalHref} />
+    {hreflangs.map(({ hrefLang, href }) => (
+      <link
+        rel="alternate"
+        hreflang={hrefLang}
+        href={new URL(href, Astro.url).href}
+      />
+    ))}
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <!-- General Meta Tags -->
-    <title>{title}</title>
-    <meta name="title" content={title} />
-    <meta name="description" content={description} />
-    <meta name="keywords" content={keywords} />
+    <title>{resolvedTitle}</title>
+    <meta name="title" content={resolvedTitle} />
+    <meta name="description" content={resolvedDescription} />
+    <meta name="keywords" content={resolvedKeywords} />
     <meta name="author" content={author} />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- 生成式引擎可读的站点索引与全文语料 -->
+    <link
+      rel="alternate"
+      type="text/plain"
+      title="LLMs.txt"
+      href={new URL("/llms.txt", SITE.website).href}
+    />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={pubDatetime ? "article" : "website"} />
-    <meta property="og:site_name" content={SITE.title} />
-    <meta property="og:locale" content={SITE.ogLocale} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content={site.ogLocale} />
+    <meta property="og:title" content={resolvedTitle} />
+    <meta property="og:description" content={resolvedDescription} />
     <meta property="og:url" content={canonicalHref} />
-    <meta property="og:image" content={socialImageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={headline} />
+    <meta property="og:image" content={socialImageURL.href} />
+    {isStandardOg && <meta property="og:image:width" content="1200" />}
+    {isStandardOg && <meta property="og:image:height" content="630" />}
+    {isStandardOg && (
+      <meta
+        property="og:image:type"
+        content={socialImageURL.pathname.endsWith(".png")
+          ? "image/png"
+          : "image/jpeg"}
+      />
+    )}
+    <meta property="og:image:alt" content={resolvedHeadline} />
 
     <!-- Article Published/Modified time -->
     {
@@ -159,14 +256,40 @@ const structuredData = pubDatetime
         />
       )
     }
+    {
+      pubDatetime &&
+        tags?.map(tag => <meta property="article:tag" content={tag} />)
+    }
+
+    <!-- 学术 / AI 引用元数据：明确标题、作者、发布日期与语言归属 -->
+    {isPost && <meta name="citation_title" content={resolvedHeadline} />}
+    {isPost && <meta name="citation_author" content={author} />}
+    {
+      isPost && (
+        <meta
+          name="citation_publication_date"
+          content={pubDatetime!.toISOString().slice(0, 10)}
+        />
+      )
+    }
+    {
+      isPost && (
+        <meta
+          name="citation_online_date"
+          content={(modDatetime ?? pubDatetime!).toISOString().slice(0, 10)}
+        />
+      )
+    }
+    {isPost && <meta name="citation_language" content={site.htmlLang} />}
+    {isPost && <meta name="citation_journal_title" content={site.title} />}
 
     <!-- Twitter（Twitter 读的是 name= 而不是 property=） -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalHref} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={resolvedTitle} />
+    <meta name="twitter:description" content={resolvedDescription} />
     <meta name="twitter:image" content={socialImageURL} />
-    <meta name="twitter:image:alt" content={headline} />
+    <meta name="twitter:image:alt" content={resolvedHeadline} />
 
     <!-- Google JSON-LD Structured data -->
     <script
@@ -174,17 +297,24 @@ const structuredData = pubDatetime
       is:inline
       set:html={JSON.stringify(structuredData)}
     />
+    {isPost && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(breadcrumbList)}
+      />
+    )}
 
     <!-- Enable RSS feed auto-discovery  -->
     <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={SITE.title}
-      href={new URL("rss.xml", Astro.site)}
+      title={site.title}
+      href={new URL(localizePath("rss.xml", lang), Astro.site)}
     />
 
-    <meta name="theme-color" content="" />
+    <meta name="theme-color" content="#fdfdfd" />
 
     {
       // If PUBLIC_GOOGLE_SITE_VERIFICATION is set in the environment variable,

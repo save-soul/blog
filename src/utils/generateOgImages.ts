@@ -9,8 +9,11 @@ function svgBufferToPngBuffer(svg: string) {
   return new Uint8Array(pngData.asPng());
 }
 
-export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
-  const svg = await postOgImage(post);
+export async function generateOgImageForPost(
+  post: CollectionEntry<"blog"> | CollectionEntry<"blogEn">,
+  siteTitle?: string
+) {
+  const svg = await postOgImage(post, siteTitle);
   return svgBufferToPngBuffer(svg);
 }
 

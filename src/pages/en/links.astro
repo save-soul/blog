@@ -1,0 +1,14 @@
+---
+import AboutLayout from "@/layouts/AboutLayout.astro";
+import { tFor } from "@/i18n/utils";
+
+const { t } = tFor(Astro);
+const frontmatter = {
+  title: t("links.title"),
+  description: t("links.desc"),
+};
+---
+
+<AboutLayout {frontmatter}>
+  <p><a href="https://zwg.me/" target="_blank">{t("links.resume")}</a></p>
+</AboutLayout>

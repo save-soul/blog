@@ -1,4 +1,4 @@
-import { defineConfig, envField } from "astro/config";
+import { defineConfig, envField /* , fontProviders */ } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import {
@@ -8,19 +8,36 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
+import { getSitemapLastmod } from "./src/utils/sitemapMeta";
+
+const sitemapLastmod = getSitemapLastmod();
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
   integrations: [
     sitemap({
-      filter: page => SITE.showArchives || !page.endsWith("/archives"),
+      filter: page =>
+        SITE.showArchives || !new URL(page).pathname.endsWith("/archives/"),
+      serialize(item) {
+        const pathname = new URL(item.url).pathname;
+        // noindex 页面与标签详情薄页不提交 sitemap（标签总览仍保留）
+        if (
+          pathname.endsWith("/search/") ||
+          pathname === "/404/" ||
+          pathname === "/en/404/" ||
+          /^\/(en\/)?tags\/[^/]+\//.test(pathname)
+        ) {
+          return undefined;
+        }
+        const lastmod = sitemapLastmod.get(pathname);
+        if (lastmod) item.lastmod = lastmod;
+        return item;
+      },
     }),
   ],
   markdown: {
     // 目录改由 src/layouts/PostDetails.astro 用 render() 的 headings 渲染。
-    // 原先的 remark-toc / remark-collapse 需要正文里存在特定标题才生效，
-    // 留着还可能在写「Table of contents」标题时生成第二份目录。
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },
@@ -35,10 +52,6 @@ export default defineConfig({
     },
   },
   vite: {
-    // eslint-disable-next-line
-    // @ts-ignore
-    // This will be fixed in Astro 6 with Vite 7 support
-    // See: https://github.com/withastro/astro/issues/14030
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
@@ -57,7 +70,70 @@ export default defineConfig({
       }),
     },
   },
+
+  // 7.2+ 实验性增量静态构建：缓存位于 node_modules/.astro/，
+  // 与动态路由返回的 cacheKey 配合，跳过数据与依赖均未变化的页面。
+  // 强制全量重建：bunx astro build --force
   experimental: {
-    preserveScriptOrder: true,
+    incrementalBuild: true,
+  },
+
+  // ClientRouter 页面切换预取：悬停链接 80ms 后后台预取目标页，
+  // 点击时直接命中缓存，避免等响应后才启动 View Transition 动画。
+  // 慢速网络 / 省流模式会自动降级为点击时预取。
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
+
+  // 预留：内置 Fonts API（Astro 6+ 稳定）。后续启用时：
+  // 1) 取消下面 fonts 配置注释并放开 fontProviders 导入；
+  // 2) 在 src/styles/global.css 中使用 var(--font-jetbrains-mono)。
+  // 未被任何样式引用的字体不会在构建时下载。
+  // fonts: [
+  //   {
+  //     provider: fontProviders.google(),
+  //     name: "JetBrains Mono",
+  //     cssVariable: "--font-jetbrains-mono",
+  //     subsets: ["latin"],
+  //   },
+  // ],
+
+  // i18n 路由：默认中文不加 /zh 前缀，已有 URL 不变；英文统一在 /en/ 下
+  i18n: {
+    defaultLocale: "zh",
+    locales: ["zh", "en"],
+    routing: { prefixDefaultLocale: false },
+  },
+
+  // 由 Astro 自动生成打包脚本/样式的 hash；额外放行 Artalk 与 Umami 所需来源
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "base-uri 'self'",
+        "object-src 'none'",
+        "form-action 'self'",
+        "img-src 'self' data: https:",
+        "font-src 'self' data: https://cdn.jsdelivr.net",
+        "connect-src 'self' https://artalk.likeit.dev https://cloud.umami.is",
+        "upgrade-insecure-requests",
+      ],
+      scriptDirective: {
+        resources: [
+          "'self'",
+          "https://cdn.jsdelivr.net",
+          "https://cloud.umami.is",
+        ],
+      },
+      styleDirective: {
+        resources: [
+          { resource: "'self'", kind: "element" },
+          { resource: "https://cdn.jsdelivr.net", kind: "element" },
+          // Shiki 双主题与 image.responsiveStyles 依赖行内 style 属性
+          { resource: "'unsafe-inline'", kind: "attribute" },
+        ],
+      },
+    },
   },
 });

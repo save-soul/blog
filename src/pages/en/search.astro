@@ -1,0 +1,24 @@
+---
+import Main from "@/layouts/Main.astro";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import SearchBox from "@/components/SearchBox.astro";
+import { SITE } from "@/config";
+import { getSiteTitle, localizePath, tFor } from "@/i18n/utils";
+
+const { lang, t } = tFor(Astro);
+const backUrl = SITE.showBackButton ? `${Astro.url.pathname}` : localizePath("/", lang);
+---
+
+<Layout
+  title={`${t("search.title")} · ${getSiteTitle(lang)}`}
+  description={t("search.desc")}
+  noindex
+>
+  <Header />
+  <Main pageTitle={t("search.pageTitle")} pageDesc={t("search.pageDesc")}>
+    <SearchBox {backUrl} devWarning={t("search.devWarning")} />
+  </Main>
+  <Footer />
+</Layout>

@@ -1,16 +1,19 @@
 ---
-import { SHARE_LINKS } from "@/constants";
+import { getShareLinks } from "@/constants";
+import { tFor } from "@/i18n/utils";
 import LinkButton from "./LinkButton.astro";
 
 const URL = Astro.url;
+const { lang, t } = tFor(Astro);
+const shareLinks = getShareLinks(lang);
 ---
 
 {
-  SHARE_LINKS.length > 0 && (
+  shareLinks.length > 0 && (
     <div class="flex flex-none flex-col items-center justify-center gap-1 md:items-start">
-      <span class="italic">分享到:</span>
+      <span class="italic">{t("share.label")}</span>
       <div class="text-center">
-        {SHARE_LINKS.map(social => (
+        {shareLinks.map(social => (
           <LinkButton
             href={`${social.href + URL}`}
             class="scale-90 p-2 hover:rotate-6 sm:p-1"

@@ -1,5 +1,8 @@
 ---
 import { SITE } from "@/config";
+import { tFor } from "@/i18n/utils";
+
+const { lang, t } = tFor(Astro);
 
 interface Props {
   /** 用于 Artalk 的唯一页面标识，默认使用当前路径 */
@@ -16,72 +19,90 @@ const artalk = SITE.artalk;
 {
   artalk.enabled && (
     <div id="comments" class="mt-12 mb-12" data-pagefind-ignore>
-      <h2 class="mb-4 text-xl font-bold text-accent">评论</h2>
-      <div id="artalk-comments"></div>
+      <h2 class="mb-4 text-xl font-bold text-accent">{t("comments.title")}</h2>
+      <div
+        id="artalk-comments"
+        data-artalk-server={artalk.server}
+        data-artalk-site={artalk.site || ""}
+        data-artalk-locale={lang === "en" ? "en" : "zh-CN"}
+        data-page-key={pageKey}
+        data-page-title={pageTitle}
+      />
     </div>
   )
 }
 
 {
   artalk.enabled && (
-    <script is:inline define:vars={{ artalk, pageKey, pageTitle }} data-astro-rerun>
-      (function () {
-        const ARTALK_JS = "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.js";
-        const ARTALK_CSS = "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.css";
-        let atk = null;
+    <script>
+      const ARTALK_JS = "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.js";
+      const ARTALK_CSS = "https://cdn.jsdelivr.net/npm/artalk@2/dist/Artalk.css";
+      let atk = null;
+      let themeObserver = null;
 
-        function loadCSS(href) {
-          if (document.querySelector('link[href="' + href + '"]')) return;
-          const link = document.createElement("link");
-          link.rel = "stylesheet";
-          link.href = href;
-          document.head.appendChild(link);
-        }
+      function loadCSS(href: string) {
+        if (document.querySelector('link[href="' + href + '"]')) return;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
 
-        function isDark() {
-          return document.documentElement.getAttribute("data-theme") === "dark";
-        }
+      function isDark() {
+        return document.documentElement.getAttribute("data-theme") === "dark";
+      }
 
-        function init() {
-          if (!window.Artalk || !document.getElementById("artalk-comments")) return;
-          if (atk) return;
-          atk = window.Artalk.init({
-            el: "#artalk-comments",
-            server: artalk.server,
-            site: artalk.site || location.hostname,
-            pageKey: pageKey,
-            pageTitle: pageTitle,
-            darkMode: isDark(),
-          });
-          // 同步站点的明暗主题切换
-          new MutationObserver(function () {
-            atk.setDarkMode(isDark());
-          }).observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ["data-theme"],
-          });
-        }
+      function init(container: HTMLElement) {
+        if (!window.Artalk || atk) return;
+        atk = window.Artalk.init({
+          el: "#artalk-comments",
+          server: container.dataset.artalkServer,
+          site: container.dataset.artalkSite || location.hostname,
+          pageKey: container.dataset.pageKey,
+          pageTitle: container.dataset.pageTitle,
+          locale: container.dataset.artalkLocale || "zh-CN",
+          darkMode: isDark(),
+        });
+        // 同步站点的明暗主题切换
+        themeObserver = new MutationObserver(() => {
+          atk?.setDarkMode(isDark());
+        });
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      }
 
-        function load() {
-          if (!document.getElementById("artalk-comments")) return;
-          loadCSS(ARTALK_CSS);
-          if (window.Artalk) {
-            init();
-            return;
-          }
-          const s = document.createElement("script");
-          s.src = ARTALK_JS;
-          s.async = true;
-          s.onload = init;
-          document.head.appendChild(s);
+      function load(container: HTMLElement) {
+        loadCSS(ARTALK_CSS);
+        if (window.Artalk) {
+          init(container);
+          return;
         }
+        const s = document.createElement("script");
+        s.src = ARTALK_JS;
+        s.async = true;
+        s.onload = () => init(container);
+        document.head.appendChild(s);
+      }
 
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", load);
-        } else {
-          load();
+      function setup() {
+        const container = document.getElementById("artalk-comments");
+        if (!container) {
+          atk = null;
+          themeObserver?.disconnect();
+          themeObserver = null;
+          return;
         }
-      })();
+        load(container);
+      }
+
+      document.addEventListener("astro:page-load", setup);
+      document.addEventListener("astro:before-swap", () => {
+        atk = null;
+        themeObserver?.disconnect();
+        themeObserver = null;
+      });
     </script>
   )
 }

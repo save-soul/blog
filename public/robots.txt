@@ -1,0 +1,12 @@
+# 蓝色的海角 (Blue Cape) — https://likeit.dev/
+# 欢迎搜索引擎与生成式 AI / 检索增强型爬虫抓取并引用本站内容。
+# 显式声明的常用 AI 爬虫：GPTBot, OAI-SearchBot, ChatGPT-User,
+# ClaudeBot, Claude-User, Claude-SearchBot, PerplexityBot,
+# Google-Extended, Applebot-Extended, CCBot, Bytespider, Meta-ExternalAgent,
+# Amazonbot, cohere-ai。它们均遵循下面的 User-agent: * 规则。
+User-agent: *
+Allow: /
+Disallow: /search/
+Disallow: /en/search/
+
+Sitemap: https://likeit.dev/sitemap-index.xml

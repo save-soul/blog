@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -21,13 +21,19 @@ import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
 import { SITE } from "@/config";
+import { BLOG_EN_PATH, BLOG_PATH } from "@/utils/contentPaths";
+import { getSiteInfo, tFor } from "@/i18n/utils";
+import { getAlternatePostPaths } from "@/i18n/postMap";
+import type { BlogPost } from "@/utils/types";
 
 export interface Props {
-  post: CollectionEntry<"blog">;
-  posts: CollectionEntry<"blog">[];
+  post: BlogPost;
+  posts: BlogPost[];
 }
 
 const { post, posts } = Astro.props;
+const { lang, t } = tFor(Astro);
+const site = getSiteInfo(lang);
 
 const {
   title,
@@ -64,7 +70,7 @@ if (typeof initOgImage === "string") {
 
 // Use dynamic OG image if enabled and no remote|local ogImage
 if (!ogImageUrl && SITE.dynamicOgImage) {
-  ogImageUrl = `${getPath(post.id, post.filePath)}/index.png`;
+  ogImageUrl = `${getPath(post.id, post.filePath)}index.png`;
 }
 
 // Resolve OG image URL (or fallback to SITE.ogImage / default `og.png`)
@@ -72,11 +78,30 @@ const ogImage = ogImageUrl
   ? new URL(ogImageUrl, Astro.url.origin).href
   : undefined;
 
+/** 内容目录 → 可读分区名，用于 JSON-LD articleSection */
+const sectionNames: Record<string, { zh: string; en: string }> = {
+  dev: { zh: "开发", en: "Development" },
+  life: { zh: "生活", en: "Life" },
+  "生活": { zh: "生活", en: "Life" },
+  read: { zh: "阅读", en: "Reading" },
+};
+const baseDir = post.filePath?.startsWith(BLOG_EN_PATH)
+  ? BLOG_EN_PATH
+  : BLOG_PATH;
+const rawSection =
+  post.filePath
+    ?.replace(baseDir, "")
+    .split("/")
+    .filter(Boolean)[0]
+    ?.toLowerCase() ?? "";
+const section = sectionNames[rawSection]?.[lang];
+
 const layoutProps = {
-  title: `${title} | ${SITE.title}`,
+  title: `${title} · ${site.title}`,
   // 结构化数据要的是「文章自身的标题」，不带「| 站名」后缀
   headline: title,
   tags,
+  keywords: tags.join(", "),
   author,
   description,
   pubDatetime,
@@ -84,6 +109,8 @@ const layoutProps = {
   canonicalURL,
   ogImage,
   scrollSmooth: true,
+  isPost: true,
+  ...(section ? { section } : {}),
 };
 
 /* ========== Prev/Next Posts ========== */
@@ -111,6 +138,8 @@ const nextPost =
       { "mt-8": !SITE.showBackButton },
     ]}
     data-pagefind-body
+    data-copy-label={t("copy.copy")}
+    data-copied-label={t("copy.copied")}
   >
     <h1
       transition:name={slugifyStr(title)}
@@ -121,9 +150,11 @@ const nextPost =
     <div class="my-2 flex flex-wrap items-center gap-2">
       <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
       <span class="rounded border border-border px-2 py-0.5 text-xs">
-        <span class="opacity-70">篇幅</span>
+        <span class="opacity-70">{t("reading.length")}</span>
         <span class="ms-1">
-          {formatChars(chars)} · 约 {getReadingMinutes(chars)} 分钟
+          {lang === "en"
+            ? `${chars.toLocaleString("en-US")} ${t("reading.unit")} · ${t("reading.minutes").replace("{n}", String(Math.max(1, Math.round(chars / 220))))}`
+            : `${formatChars(chars)} · ${t("reading.minutes").replace("{n}", String(getReadingMinutes(chars)))}`}
         </span>
       </span>
       <span aria-hidden="true" class="max-sm:hidden">|</span>
@@ -133,14 +164,14 @@ const nextPost =
       /* 正文目录：节数多时默认收起，免得把正文推到屏幕外 */
       toc.length >= 3 && (
         <nav
-          aria-label="本文目录"
+          aria-label={t("toc.title")}
           data-pagefind-ignore
           class="toc-inline mx-auto mt-8 max-w-app rounded border border-dashed border-border px-4 py-3"
         >
           <details class="group/toc" open={toc.length <= 8}>
             <summary class="flex cursor-pointer list-none items-baseline gap-2 [&::-webkit-details-marker]:hidden">
-              <span class="text-sm font-medium">本文目录</span>
-              <sup class="text-xs opacity-70">{toc.length} 节</sup>
+              <span class="text-sm font-medium">{t("toc.title")}</span>
+              <sup class="text-xs opacity-70">{toc.length} {t("toc.sections")}</sup>
               <IconChevronRight class="ms-auto size-4 self-center transition-transform group-open/toc:rotate-90" />
             </summary>
             <ol class="mt-3 space-y-1.5 text-sm">
@@ -168,14 +199,14 @@ const nextPost =
          窄屏不显示（用上方内联目录）。 */
       toc.length >= 3 && (
         <aside
-          aria-label="本文目录"
+          aria-label={t("toc.title")}
           data-pagefind-ignore
           data-floating-toc
           class="toc-floating"
         >
           <p class="toc-head">
-            <span>本文目录</span>
-            <span class="toc-count">{toc.length} 节</span>
+            <span>{t("toc.title")}</span>
+            <span class="toc-count">{toc.length} {t("toc.sections")}</span>
           </p>
           <ol class="toc-list">
             {toc.map(heading => (
@@ -198,11 +229,11 @@ const nextPost =
             type="button"
             class="toc-back-to-top"
             data-toc-back-to-top
-            aria-label="返回顶部"
-            title="返回顶部"
+            aria-label={t("main.backToTop")}
+            title={t("main.backToTop")}
           >
             <IconArrowNarrowUp class="size-3.5 flex-none" aria-hidden="true" />
-            <span>返回顶部</span>
+            <span>{t("main.backToTop")}</span>
           </button>
         </aside>
       )
@@ -241,7 +272,7 @@ const nextPost =
           >
             <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
             <div>
-              <span>上一篇</span>
+              <span>{t("post.prev")}</span>
               <div class="text-sm text-accent/85">{prevPost.title}</div>
             </div>
           </a>
@@ -254,7 +285,7 @@ const nextPost =
             class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
           >
             <div>
-              <span>下一篇</span>
+              <span>{t("post.next")}</span>
               <div class="text-sm text-accent/85">{nextPost.title}</div>
             </div>
             <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
@@ -417,12 +448,14 @@ const nextPost =
   }
 </style>
 
-<script is:inline data-astro-rerun>
+<script>
   /** Create a progress indicator
    *  at the top */
   function createProgressBar() {
-    // Create the main container div
+    // 视图切换会换掉 body，先清理上一次留下的进度条，避免重复叠加
+    document.getElementById("scroll-progress-container")?.remove();
     const progressContainer = document.createElement("div");
+    progressContainer.id = "scroll-progress-container";
     progressContainer.className =
       "progress-container fixed top-0 z-10 h-1 w-full bg-background";
 
@@ -441,23 +474,18 @@ const nextPost =
 
   /** Update the progress bar
    *  when user scrolls */
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
+  function onScrollProgress() {
+    const winScroll =
+      document.body.scrollTop || document.documentElement.scrollTop;
+    const height =
+      document.documentElement.scrollHeight -
+      document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    const myBar = document.getElementById("myBar");
+    if (myBar) {
+      myBar.style.width = scrolled + "%";
+    }
   }
-  updateScrollProgress();
 
   /** Attaches links to headings in the document,
    *  allowing sharing of sections easily */
@@ -486,7 +514,9 @@ const nextPost =
   /** Attaches copy buttons to code blocks in the document,
    * allowing users to copy code easily. */
   function attachCopyButtons() {
-    const copyButtonLabel = "复制";
+    const main = document.querySelector("#main-content");
+    const copyButtonLabel = main?.getAttribute("data-copy-label") || "Copy";
+    const copiedLabel = main?.getAttribute("data-copied-label") || "Copied";
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
@@ -525,7 +555,7 @@ const nextPost =
       await navigator.clipboard.writeText(text ?? "");
 
       // visual feedback that task is completed
-      button.innerText = "已复制";
+      button.innerText = copiedLabel;
 
       setTimeout(() => {
         button.innerText = copyButtonLabel;
@@ -625,7 +655,23 @@ const nextPost =
     };
   }
 
-  initToc();
-  document.addEventListener("astro:page-load", initToc);
-  document.addEventListener("astro:before-swap", () => tocCleanup?.());
+  /** 统一生命周期：每次换页初始化，换页前撤销全局监听与临时 DOM */
+  function initPostScripts() {
+    cleanupPostScripts();
+    createProgressBar();
+    addHeadingLinks();
+    attachCopyButtons();
+    window.addEventListener("scroll", onScrollProgress, { passive: true });
+    initToc();
+  }
+
+  function cleanupPostScripts() {
+    window.removeEventListener("scroll", onScrollProgress);
+    document.getElementById("scroll-progress-container")?.remove();
+    tocCleanup?.();
+    tocCleanup = undefined;
+  }
+
+  document.addEventListener("astro:page-load", initPostScripts);
+  document.addEventListener("astro:before-swap", cleanupPostScripts);
 </script>

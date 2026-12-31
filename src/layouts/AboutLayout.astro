@@ -2,7 +2,7 @@
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Layout from "./Layout.astro";
-import { SITE } from "@/config";
+import { getLangFromAstro, getSiteTitle } from "@/i18n/utils";
 
 export interface Props {
   frontmatter: {
@@ -14,7 +14,10 @@ export interface Props {
 const { frontmatter } = Astro.props;
 ---
 
-<Layout title={`${frontmatter.title} | ${SITE.title}`} description={frontmatter.description}>
+<Layout
+  title={`${frontmatter.title} · ${getSiteTitle(getLangFromAstro(Astro))}`}
+  description={frontmatter.description}
+>
   <Header />
   <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-app px-4 pt-8">
     <section id="about" class="app-prose mb-28 prose-img:border-0">
