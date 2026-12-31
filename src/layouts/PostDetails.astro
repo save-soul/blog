@@ -297,19 +297,19 @@ const nextPost =
 </Layout>
 
 <style>
-  /* 宽屏悬浮目录：默认隐藏，仅在视口足够宽（≥1824px）时显示。
-     max-w-app 在 2xl 为 1280px，此时右侧留白足以容纳侧栏而不挤压/遮挡正文。 */
+  /* 宽屏悬浮目录：默认隐藏，仅在视口足够宽（≥1536px）时显示。
+     max-w-app 在 2xl 为 1024px，此时右侧留白足以容纳侧栏而不挤压/遮挡正文。 */
   .toc-floating {
     display: none;
   }
-  @media (min-width: 1824px) {
+  @media (min-width: 1536px) {
     .toc-floating {
       display: block;
       position: fixed;
       top: 6rem;
-      /* 正文半宽跟随 max-w-app（2xl = 80rem = 1280px，半宽 40rem）；视口较窄时
-         退化为 calc(50vw - 1rem)。以后调整 max-w-app 只需改这里的 40rem。 */
-      --post-half: min(40rem, calc(50vw - 1rem));
+      /* 正文半宽跟随 max-w-app（2xl = 64rem = 1024px，半宽 32rem）；视口较窄时
+         退化为 calc(50vw - 1rem)。以后调整 max-w-app 只需改这里的 32rem。 */
+      --post-half: min(32rem, calc(50vw - 1rem));
       --toc-gap: 1.5rem;
       --toc-edge: 1.5rem;
       left: calc(50% + var(--post-half) + var(--toc-gap));
@@ -423,7 +423,7 @@ const nextPost =
   }
   /* 宽屏且有悬浮目录时，隐藏正文里那个返回顶部，避免重复；
      短文章没有悬浮目录时仍保留原按钮。:has 限定「确实渲染了目录」的情况。 */
-  @media (min-width: 1824px) {
+  @media (min-width: 1536px) {
     :global(body:has([data-floating-toc]) #btt-btn-container) {
       display: none;
     }

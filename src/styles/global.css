@@ -81,7 +81,7 @@ html[data-theme="dark"] {
 }
 
 @utility max-w-app {
-  @apply max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-7xl;
+  @apply max-w-2xl md:max-w-3xl lg:max-w-4xl xl:max-w-5xl 2xl:max-w-5xl;
 }
 
 .active-nav {
