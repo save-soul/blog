@@ -130,6 +130,9 @@ export default defineConfig({
         resources: [
           { resource: "'self'", kind: "element" },
           { resource: "https://cdn.jsdelivr.net", kind: "element" },
+          // ClientRouter 切换页面时会动态注入 transition:name 的 scoped 动画样式；
+          // 静态样式 hash 无法覆盖运行时生成的 <style>，需放行 element 级 inline
+          { resource: "'unsafe-inline'", kind: "element" },
           // Shiki 双主题与 image.responsiveStyles 依赖行内 style 属性
           { resource: "'unsafe-inline'", kind: "attribute" },
         ],
