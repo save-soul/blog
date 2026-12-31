@@ -337,6 +337,52 @@ const structuredData = pubDatetime
     
     <!-- Umami Analytics - Only load in production -->
     {import.meta.env.PROD && <script is:inline src="/js/umami.js"></script>}
+
+    <script>
+      import type { TransitionBeforePreparationEvent } from "astro:transitions/client";
+
+      // 站内导航来源栈：让文章页「返回」回到真正的上一页，
+      // 而不是最近一次访问的列表页/首页（例如 A 文章 → 文中链接 B 文章 → 返回 A）
+      const STACK_KEY = "blog:back-stack";
+      const normalize = (url: URL) => url.pathname + url.search + url.hash;
+      const readStack = (): string[] => {
+        try {
+          const parsed = JSON.parse(sessionStorage.getItem(STACK_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+      const writeStack = (stack: string[]) => {
+        try {
+          sessionStorage.setItem(STACK_KEY, JSON.stringify(stack.slice(-40)));
+        } catch {}
+      };
+
+      // 打包脚本只在整页加载时执行一次：清空刷新或跨站进入前的残留
+      writeStack([]);
+      sessionStorage.removeItem("backUrl");
+
+      document.addEventListener("astro:before-preparation", event => {
+        const e = event as TransitionBeforePreparationEvent;
+        const stack = readStack();
+        const to = normalize(e.to);
+        if (e.navigationType === "push") {
+          const from = normalize(e.from);
+          if (stack[stack.length - 1] !== from) stack.push(from);
+        } else if (e.navigationType === "traverse") {
+          const idx = stack.lastIndexOf(to);
+          if (idx !== -1) {
+            stack.length = idx;
+          } else {
+            // 浏览器前进到此前访问过的页面
+            const from = normalize(e.from);
+            if (stack[stack.length - 1] !== from) stack.push(from);
+          }
+        }
+        writeStack(stack);
+      });
+    </script>
   </body>
 </html>
 

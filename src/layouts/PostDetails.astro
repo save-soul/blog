@@ -564,11 +564,6 @@ const nextPost =
   }
   attachCopyButtons();
 
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
-
   /** 悬浮目录 scroll-spy + 目录底部返回顶部，统一走一套 cleanup 生命周期。
    *  参考官方组件：每次初始化先撤销上一次的监听，告别全局标志位防重复；
    *  view transition 换页前也主动清理，避免监听器堆积。 */

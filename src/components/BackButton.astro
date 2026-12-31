@@ -23,18 +23,37 @@ const { lang, t } = tFor(Astro);
 }
 
 <script>
-  /* Update Search Praam */
+  /* 优先回退到站内上一页；无站内来源时回落到首页 */
   function updateGoBackUrl() {
     const backButton: HTMLAnchorElement | null =
       document.querySelector("#back-button");
+    if (!backButton) return;
 
     const backUrl = sessionStorage.getItem("backUrl");
+    if (backUrl) backButton.href = backUrl;
 
-    if (backUrl && backButton) {
-      backButton.href = backUrl;
-    }
+    let hasInternalHistory = false;
+    try {
+      const stack = JSON.parse(sessionStorage.getItem("blog:back-stack") || "[]");
+      hasInternalHistory = Array.isArray(stack) && stack.length > 0;
+    } catch {}
+    backButton.dataset.internalHistory = hasInternalHistory ? "1" : "";
   }
 
   document.addEventListener("astro:page-load", updateGoBackUrl);
   updateGoBackUrl();
+
+  // 捕获阶段拦截，先于 ClientRouter 的点击导航；用 history.back() 触发带过渡动画的 popstate
+  document.addEventListener(
+    "click",
+    event => {
+      const e = event as MouseEvent;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>("#back-button");
+      if (!btn || btn.dataset.internalHistory !== "1") return;
+      e.preventDefault();
+      history.back();
+    },
+    true
+  );
 </script>
