@@ -1,0 +1,58 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  position: 'relative',
+}}>
+  <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>03 · 检索与引用</Text>
+
+  <Box style={{ marginTop: 16, gap: 6 }}>
+    <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      检索、结构化数据与 AI 引用
+    </Text>
+    <Text style={{ fontSize: 18, color: '#5A718F' }}>
+      搜索、收录与引用入口都在构建期生成，静态托管即可完整生效
+    </Text>
+  </Box>
+  <Box style={{ marginTop: 20, height: 1, background: '#CFDEF2' }} />
+
+  <Box style={{ marginTop: 24, width: 1160 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 24, borderTop: '1px solid #CFDEF2', paddingTop: 22, paddingBottom: 22 }}>
+      <Text style={{ width: 90, fontSize: 44, fontWeight: 'bold', color: '#175EEC', lineHeight: 1 }}>01</Text>
+      <Box style={{ width: 240 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>静态全文检索</Text>
+      </Box>
+      <Text style={{ width: 770, fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        build 脚本在 astro build 后运行 pagefind 生成索引；搜索页在客户端检索，无需后端服务，并可随静态产物一同部署。
+      </Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 24, borderTop: '1px solid #CFDEF2', paddingTop: 22, paddingBottom: 22 }}>
+      <Text style={{ width: 90, fontSize: 44, fontWeight: 'bold', color: '#175EEC', lineHeight: 1 }}>02</Text>
+      <Box style={{ width: 240 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>结构化数据与 Sitemap</Text>
+      </Box>
+      <Text style={{ width: 770, fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        文章输出 BlogPosting，其余输出 WebSite，文章页追加 BreadcrumbList；Person.sameAs 对齐作者身份，citation_* 标注引用元数据。sitemap 过滤 noindex 与标签薄页，lastmod 从 frontmatter 提取。
+      </Text>
+    </Box>
+
+    <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 24, borderTop: '1px solid #CFDEF2', borderBottom: '1px solid #CFDEF2', paddingTop: 22, paddingBottom: 22 }}>
+      <Text style={{ width: 90, fontSize: 44, fontWeight: 'bold', color: '#175EEC', lineHeight: 1 }}>03</Text>
+      <Box style={{ width: 240 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>AI 可读语料</Text>
+      </Box>
+      <Text style={{ width: 770, fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        /llms.txt 提供站点说明、规范页与双语文章清单，/llms-full.txt 提供全站纯文本语料，并给出署名与原文链接的引用指引。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>蓝色的海角 · AstroPaper 衍生主题</Text>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>08 / 10</Text>
+  </Box>
+</Slide>

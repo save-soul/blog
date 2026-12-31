@@ -1,0 +1,22 @@
+---
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import MilestoneList from "@/components/MilestoneList.astro";
+import { milestones } from "@/data/milestones";
+import { getSiteTitle, tFor } from "@/i18n/utils";
+import Layout from "./Layout.astro";
+import Main from "./Main.astro";
+
+const { lang, t } = tFor(Astro);
+---
+
+<Layout
+  title={`${t("milestones.title")} · ${getSiteTitle(lang)}`}
+  description={t("milestones.desc")}
+>
+  <Header />
+  <Main pageTitle={t("milestones.title")} pageDesc={t("milestones.pageDesc")}>
+    <MilestoneList {lang} items={milestones} />
+  </Main>
+  <Footer />
+</Layout>

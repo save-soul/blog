@@ -1,0 +1,108 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  position: 'relative',
+}}>
+  <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>04 · 性能与部署</Text>
+
+  <Box style={{ marginTop: 16, gap: 6 }}>
+    <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      性能与部署实践
+    </Text>
+    <Text style={{ fontSize: 18, color: '#5A718F' }}>
+      沿用上游的轻量基线，按实际托管平台补齐构建与响应头策略
+    </Text>
+  </Box>
+  <Box style={{ marginTop: 20, height: 1, background: '#CFDEF2' }} />
+
+  <Text style={{ fontSize: 14, color: '#5A718F', marginTop: 18 }}>
+    上游 AstroPaper 官方 Lighthouse 示例（参考值，非本分叉实测）
+  </Text>
+
+  <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16, width: 1160 }}>
+    <Box style={{ width: 260, alignItems: 'center', gap: 8 }}>
+      <Box style={{ position: 'relative', width: 108, height: 108 }}>
+        <svg width={108} height={108} viewBox='0 0 108 108'>
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#E8F0FC' strokeWidth='8' />
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#175EEC' strokeWidth='8' strokeDasharray='276.5 276.5' transform='rotate(-90 54 54)' />
+        </svg>
+        <Box style={{ position: 'absolute', top: 0, left: 0, width: 108, height: 108, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#175EEC' }}>100</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 16, color: '#142B4E' }}>Performance</Text>
+    </Box>
+    <Box style={{ width: 260, alignItems: 'center', gap: 8 }}>
+      <Box style={{ position: 'relative', width: 108, height: 108 }}>
+        <svg width={108} height={108} viewBox='0 0 108 108'>
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#E8F0FC' strokeWidth='8' />
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#175EEC' strokeWidth='8' strokeDasharray='276.5 276.5' transform='rotate(-90 54 54)' />
+        </svg>
+        <Box style={{ position: 'absolute', top: 0, left: 0, width: 108, height: 108, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#175EEC' }}>100</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 16, color: '#142B4E' }}>Accessibility</Text>
+    </Box>
+    <Box style={{ width: 260, alignItems: 'center', gap: 8 }}>
+      <Box style={{ position: 'relative', width: 108, height: 108 }}>
+        <svg width={108} height={108} viewBox='0 0 108 108'>
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#E8F0FC' strokeWidth='8' />
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#175EEC' strokeWidth='8' strokeDasharray='276.5 276.5' transform='rotate(-90 54 54)' />
+        </svg>
+        <Box style={{ position: 'absolute', top: 0, left: 0, width: 108, height: 108, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#175EEC' }}>100</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 16, color: '#142B4E' }}>Best Practices</Text>
+    </Box>
+    <Box style={{ width: 260, alignItems: 'center', gap: 8 }}>
+      <Box style={{ position: 'relative', width: 108, height: 108 }}>
+        <svg width={108} height={108} viewBox='0 0 108 108'>
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#E8F0FC' strokeWidth='8' />
+          <circle cx='54' cy='54' r='44' fill='none' stroke='#175EEC' strokeWidth='8' strokeDasharray='276.5 276.5' transform='rotate(-90 54 54)' />
+        </svg>
+        <Box style={{ position: 'absolute', top: 0, left: 0, width: 108, height: 108, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#175EEC' }}>100</Text>
+        </Box>
+      </Box>
+      <Text style={{ fontSize: 16, color: '#142B4E' }}>SEO</Text>
+    </Box>
+  </Box>
+
+  <Box style={{ flexDirection: 'row', gap: 48, marginTop: 32, borderTop: '1px solid #CFDEF2', paddingTop: 24 }}>
+    <Box style={{ width: 556, gap: 10 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#175EEC' }}>构建优化</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        experimental.incrementalBuild 配合 cacheKey，跳过数据与依赖未变的页面。
+      </Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        ClientRouter 悬停 80ms 预取，点击直接命中缓存；弱网自动降级。
+      </Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        启用响应式图片样式，布局默认 constrained。
+      </Text>
+    </Box>
+    <Box style={{ width: 556, gap: 10 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#175EEC' }}>部署与安全</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        EdgeOne Pages：www 301 跳主域、HSTS、静态资源一年不可变缓存。
+      </Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        同时保留 Cloudflare Workers 与 Docker 部署配置。
+      </Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        CSP 精确放行 Artalk 与 Umami 所需来源，收紧默认脚本与框架策略。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>蓝色的海角 · AstroPaper 衍生主题</Text>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>09 / 10</Text>
+  </Box>
+</Slide>

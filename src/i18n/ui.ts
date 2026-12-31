@@ -18,6 +18,7 @@ export const ui = {
     "nav.tags": "标签",
     "nav.links": "友链",
     "nav.about": "关于",
+    "nav.milestones": "大事记",
     "nav.archives": "归档",
     "nav.search": "搜索",
 
@@ -75,6 +76,9 @@ export const ui = {
 
     "about.title": "关于",
     "about.desc": "关于博客作者的介绍页面，分享个人经历、兴趣爱好和博客由来。了解更多关于蓝色的海角博客及其创作者。",
+    "milestones.title": "大事记",
+    "milestones.pageDesc": "记录本博客建设与演进中的重要时刻",
+    "milestones.desc": "蓝色海角博客大事记，按时间倒序记录建站、基础设施与重大功能演进等节点。",
     "links.title": "友链",
     "links.desc": "友情链接页面，包含作者的个人简历和相关链接。了解更多关于博客作者的专业背景和技术经历。",
     "links.resume": "作者简历",
@@ -117,6 +121,7 @@ export const ui = {
     "nav.tags": "Tags",
     "nav.links": "Links",
     "nav.about": "About",
+    "nav.milestones": "Milestones",
     "nav.archives": "Archives",
     "nav.search": "Search",
 
@@ -174,6 +179,9 @@ export const ui = {
 
     "about.title": "About",
     "about.desc": "A little about the author: background, interests, and the story behind this blog.",
+    "milestones.title": "Milestones",
+    "milestones.pageDesc": "Key moments in the making of this blog",
+    "milestones.desc": "A chronological record of Blue Cape's milestones: launch, infrastructure changes, and major feature updates.",
     "links.title": "Links",
     "links.desc": "Relevant links and the author's resume.",
     "links.resume": "Author's resume",

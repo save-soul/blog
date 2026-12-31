@@ -35,23 +35,23 @@ This article is a sequel to [Batch Worksheet Generation in Excel: Copying Templa
 
 **Fidelity test**: we built a template containing bold styles, column widths, frozen panes, floating images, WPS `DISPIMG` cell-embedded images, and VML comments. Outputs from both implementations in both single-file and multi-file modes preserved `xl/media/`, `xl/cellimages.xml`, `xl/comments*.xml`, `xl/drawings/vmlDrawing*.vml`, and all original styles. Replacing a whole-cell placeholder with a plain number kept the cell numeric rather than turning it into a string. The `MEDIA_INDEPENDENT` strategy gives each copy its own image parts, so later edits or deletions never affect the others.
 
-## 2. Configuration sheet design (fully compatible with the old version)
+## 2. Configuration sheet design
 
-The config file is an `.xlsx` containing a `Config` worksheet (named `配置` in the sheet itself for backward compatibility), together with one or more template worksheets. Type placeholder text (such as `分公司名称` / "Branch Name" or `金额` / "Amount") into cells that should be filled dynamically; placeholder names must match the config sheet's column headers.
+The config file is an `.xlsx` containing a `Config` worksheet, together with one or more template worksheets. Type placeholder text (such as `BranchName`, `Amount`, or `Date`) into cells that should be filled dynamically; placeholder names must match the config sheet's column headers.
 
 **Single-file mode** (multiple worksheets in one Excel file):
 
-| Template Sheet | New Sheet Name | 分公司名称 | 金额 | 日期 |
+| Template Sheet | New Sheet Name | BranchName | Amount | Date |
 |---|---|---|---|---|
-| 模板1 | 北京分公司 | 北京 | 1200 | 2026-01 |
-| 模板1 | 上海分公司 | 上海 | 980 | 2026-02 |
+| Template1 | Beijing Branch | Beijing | 1200 | 2026-01 |
+| Template1 | Shanghai Branch | Shanghai | 980 | 2026-02 |
 
 **Multi-file mode** (one standalone Excel file per config row):
 
-| Template Sheet | Output Filename | Sheet Name | 分公司名称 | 金额 | 日期 |
+| Template Sheet | Output Filename | Sheet Name | BranchName | Amount | Date |
 |---|---|---|---|---|---|
-| 模板1 | 北京分公司 | 预算表 | 北京 | 1200 | 2026-01 |
-| 模板1 | 上海分公司 | 预算表 | 上海 | 980 | 2026-02 |
+| Template1 | Beijing Branch | Budget | Beijing | 1200 | 2026-01 |
+| Template1 | Shanghai Branch | Budget | Shanghai | 980 | 2026-02 |
 
 - Column 1 is always the template worksheet name.
 - In single-file mode, column 2 is the new worksheet name and placeholder values start at column 3.
@@ -60,7 +60,7 @@ The config file is an `.xlsx` containing a `Config` worksheet (named `配置` in
 ## 3. Core mechanisms
 
 1. **Placeholder indexing and replacement**: scan each template sheet once with `GetRows` / `get_rows` to build `{template sheet: {placeholder: [cell addresses]}}`. Each config row then writes directly by address, with no repeated full-sheet scans. If a cell's entire content equals a placeholder and its replacement is a pure number, write a numeric value; otherwise perform in-string replacement.
-2. **Conflict validation**: `check_target_prefixes` rejects placeholders that are prefixes of one another (e.g. `日期` and `日期时间`); `check_name_unique` rejects duplicate worksheet names or output filenames. Sheet names are also checked for illegal characters and the 31-character limit, and `\/:*?"<>|` is sanitized out of output filenames.
+2. **Conflict validation**: `check_target_prefixes` rejects placeholders that are prefixes of one another (e.g. `Date` and `DateTime`); `check_name_unique` rejects duplicate worksheet names or output filenames. Sheet names are also checked for illegal characters and the 31-character limit, and `\/:*?"<>|` is sanitized out of output filenames.
 3. **Memory protection**: after every `MEMORY_CHECK_SHEETS` (100) sheets or `MEMORY_CHECK_FILES` (50) files, check the process's resident memory as a share of system physical memory; abort immediately if it exceeds `MEMORY_THRESHOLD` (50% by default) so an out-of-memory run cannot bring down the machine.
 4. **Copy semantics**: `copy_sheet` / `CopySheet` appends directly to the current workbook in single-file mode; `copy_sheet_to` / `CopySheetTo` moves the template into an independent output file in multi-file mode. Both automatically handle style deduplication, shared strings, and remapping of related parts.
 
@@ -89,7 +89,7 @@ import sheetcore as sc
 INPUT_FILE = "source.xlsx"
 OUTPUT_PATH = "result.xlsx"        # output file in single mode; output directory in multi mode
 MODE = "single"                    # "single" = multiple sheets in one file; "multi" = separate files
-CONFIG_SHEET = "配置"
+CONFIG_SHEET = "Config"
 MEDIA_MODE = sc.MEDIA_INDEPENDENT  # each copy gets its own image parts; sc.MEDIA_SHARED saves space
 MEMORY_THRESHOLD = 50              # abort when resident memory / physical memory exceeds this percentage
 MEMORY_CHECK_SHEETS = 100          # check memory every N sheets in single mode
@@ -367,7 +367,7 @@ var (
 	inputFile    = "source.xlsx"
 	outputPath   = "result.xlsx" // output file in single mode; output directory in multi mode
 	mode         = "single"      // "single" = multiple sheets in one file; "multi" = separate files
-	configSheet  = "配置"
+	configSheet  = "Config"
 	mediaMode    = sheetcore.MediaIndependent // each copy gets its own image parts
 	memThreshold = 50  // abort when resident memory / physical memory exceeds this percentage
 	checkSheets  = 100 // check memory every N sheets in single mode
@@ -815,7 +815,7 @@ gen.run(save_path)
 Being clear about these two points makes it safe to replace the old script:
 
 - **Overwrite semantics**: `copy_sheet_to` / `CopySheetTo` *appends a worksheet* when the destination file already exists, whereas the old openpyxl `save` overwrote the whole file. Both scripts therefore delete any existing same-named file before multi-file output, and after copying remove the destination's default blank `Sheet1` and correct the sheet name so each output file contains only the sheet generated in that pass.
-- **Placeholder scan scope**: as in the old version, only cell text values are scanned — not chart titles, comment text, headers/footers, or formula bodies. Replacement uses full `replace`, so if a placeholder also appears in a label (e.g. `日期` inside `日期：`), that text will be replaced too; avoid such ambiguity when writing templates, and use the prefix-conflict validation together with it.
+- **Placeholder scan scope**: as in the old version, only cell text values are scanned — not chart titles, comment text, headers/footers, or formula bodies. Replacement uses full `replace`, so if a placeholder also appears in a label (e.g. `Date` inside the label `Date:`), that text will be replaced too; avoid such ambiguity when writing templates, and use the prefix-conflict validation together with it.
 - **Formulas and advanced objects**: if complex formulas need recalculation after copying, call `recalculate` (Python) / `Recalculate` (Go) explicitly, or let Excel / LibreOffice handle it. Copying a sheet with a pivot table remaps `cacheId` automatically but does not refresh the pivot results.
 
 ## 8. Verification notes and closing thoughts

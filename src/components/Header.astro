@@ -42,25 +42,25 @@ const languageOptions = getLanguageOptions(pathname, lang);
   </a>
   <div
     id="nav-container"
-    class="mx-auto flex max-w-app flex-col items-center justify-between sm:flex-row"
+    class="mx-auto flex max-w-app flex-col items-center justify-between lg:flex-row"
   >
     <div
       id="top-nav-wrap"
-      class="relative flex w-full items-baseline justify-between bg-background p-4 sm:items-center sm:py-6"
+      class="relative flex w-full items-baseline justify-between bg-background p-4 lg:items-center lg:py-6"
     >
       <a
         href={localizePath("/", lang)}
-        class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap sm:static sm:my-auto sm:text-2xl sm:leading-none"
+        class="absolute py-1 text-xl leading-8 font-semibold whitespace-nowrap lg:static lg:my-auto lg:text-2xl lg:leading-none"
       >
         {site.title}
       </a>
       <nav
         id="nav-menu"
-        class="flex w-full flex-col items-center sm:ms-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0"
+        class="flex w-full flex-col items-center lg:ms-2 lg:flex-row lg:justify-end lg:space-x-4 lg:py-0"
       >
         <button
           id="menu-btn"
-          class="focus-outline self-end p-2 sm:hidden"
+          class="focus-outline self-end p-2 lg:hidden"
           aria-label={t("nav.openMenu")}
           data-open-label={t("nav.openMenu")}
           data-close-label={t("nav.closeMenu")}
@@ -74,9 +74,9 @@ const languageOptions = getLanguageOptions(pathname, lang);
           id="menu-items"
           class:list={[
             "mt-4 grid w-44 grid-cols-2 place-content-center gap-2",
-            "[&>li>a]:block [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium [&>li>a]:hover:text-accent sm:[&>li>a]:px-2 sm:[&>li>a]:py-1",
+            "[&>li>a]:block [&>li>a]:whitespace-nowrap [&>li>a]:px-4 [&>li>a]:py-3 [&>li>a]:text-center [&>li>a]:font-medium [&>li>a]:hover:text-accent lg:[&>li>a]:px-2 lg:[&>li>a]:py-1",
             "hidden",
-            "sm:mt-0 sm:flex sm:w-auto sm:gap-x-5 sm:gap-y-0",
+            "lg:mt-0 lg:flex lg:w-auto lg:gap-x-5 lg:gap-y-0",
           ]}
         >
           <li class="col-span-2">
@@ -93,6 +93,14 @@ const languageOptions = getLanguageOptions(pathname, lang);
               class:list={{ "active-nav": isActive("/tags") }}
             >
               {t("nav.tags")}
+            </a>
+          </li>
+          <li class="col-span-2">
+            <a
+              href={localizePath("/milestones/", lang)}
+              class:list={{ "active-nav": isActive("/milestones") }}
+            >
+              {t("nav.milestones")}
             </a>
           </li>
           <li class="col-span-2">
@@ -117,7 +125,7 @@ const languageOptions = getLanguageOptions(pathname, lang);
                 <LinkButton
                   href={localizePath("/archives/", lang)}
                   class:list={[
-                    "focus-outline flex justify-center p-3 sm:p-1",
+                    "focus-outline flex justify-center p-3 lg:p-1",
                     {
                       "active-nav [&>svg]:stroke-accent": isActive("/archives"),
                     },
@@ -125,8 +133,8 @@ const languageOptions = getLanguageOptions(pathname, lang);
                   aria-label={t("nav.archives")}
                   title={t("nav.archives")}
                 >
-                  <IconArchive class="hidden sm:inline-block" />
-                  <span class="sm:sr-only">{t("nav.archives")}</span>
+                  <IconArchive class="hidden lg:inline-block" />
+                  <span class="lg:sr-only">{t("nav.archives")}</span>
                 </LinkButton>
               </li>
             )
@@ -135,7 +143,7 @@ const languageOptions = getLanguageOptions(pathname, lang);
             <LinkButton
               href={localizePath("/search/", lang)}
               class:list={[
-                "focus-outline flex p-3 sm:p-1",
+                "focus-outline flex p-3 lg:p-1",
                 { "[&>svg]:stroke-accent": isActive("/search") },
               ]}
               aria-label={t("nav.search")}
@@ -150,7 +158,7 @@ const languageOptions = getLanguageOptions(pathname, lang);
               <li class="col-span-1 flex items-center justify-center">
                 <button
                   id="theme-btn"
-                  class="focus-outline relative size-12 p-4 sm:size-8 hover:[&>svg]:stroke-accent"
+                  class="focus-outline relative size-12 p-4 lg:size-8 hover:[&>svg]:stroke-accent"
                   title={t("nav.toggleTheme")}
                   aria-label="auto"
                   aria-live="polite"
@@ -161,7 +169,7 @@ const languageOptions = getLanguageOptions(pathname, lang);
               </li>
             )
           }
-          <li class="col-span-2 flex items-center justify-center gap-2 sm:col-span-1">
+          <li class="col-span-2 flex items-center justify-center gap-2 lg:col-span-1">
             {languageOptions.map(option => (
               <a
                 href={option.href}

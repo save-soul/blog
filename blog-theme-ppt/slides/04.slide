@@ -1,0 +1,68 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  position: 'relative',
+}}>
+  <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>01 · 源流与演进</Text>
+
+  <Box style={{ marginTop: 16, gap: 6 }}>
+    <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      从上游分叉到当前形态
+    </Text>
+    <Text style={{ fontSize: 18, color: '#5A718F' }}>
+      保留 AstroPaper 的极简骨架，把改动集中在语言、检索与发布链路
+    </Text>
+  </Box>
+  <Box style={{ marginTop: 20, height: 1, background: '#CFDEF2' }} />
+
+  <Box style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginTop: 48, width: 1160 }}>
+    <Box style={{ width: 250, gap: 12 }}>
+      <Box style={{ height: 3, width: 56, background: '#175EEC' }} />
+      <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#175EEC' }}>v5.5.0</Text>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>分叉基线</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        继承上游配置口径与布局骨架，从 satnaing/astro-paper 独立演进。
+      </Text>
+    </Box>
+    <Text style={{ fontSize: 28, color: '#8FBDF5', marginTop: 56 }}>→</Text>
+    <Box style={{ width: 250, gap: 12 }}>
+      <Box style={{ height: 3, width: 56, background: '#175EEC' }} />
+      <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#175EEC' }}>7.5.5</Text>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>运行时升级</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        Astro 7.5.5、Tailwind 4.3.5、TypeScript 5.8，开启增量构建实验特性。
+      </Text>
+    </Box>
+    <Text style={{ fontSize: 28, color: '#8FBDF5', marginTop: 56 }}>→</Text>
+    <Box style={{ width: 250, gap: 12 }}>
+      <Box style={{ height: 3, width: 56, background: '#175EEC' }} />
+      <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#175EEC' }}>zh / en</Text>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>中英双语</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        双内容集合、界面词条与文章互译映射，中文保持原有 URL 不变。
+      </Text>
+    </Box>
+    <Text style={{ fontSize: 28, color: '#8FBDF5', marginTop: 56 }}>→</Text>
+    <Box style={{ width: 250, gap: 12 }}>
+      <Box style={{ height: 3, width: 56, background: '#175EEC' }} />
+      <Text style={{ fontSize: 28, fontWeight: 'bold', color: '#175EEC' }}>2026</Text>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#142B4E' }}>检索与部署</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        补齐结构化数据、llms.txt、EdgeOne 与 Cloudflare 发布配置。
+      </Text>
+    </Box>
+  </Box>
+
+  <Text style={{ fontSize: 16, color: '#5A718F', marginTop: 56 }}>
+    说明：上游 AstroPaper 仍在持续更新，主线已发布至 v7.2.1；本主题为独立演化的个人分叉。
+  </Text>
+
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>蓝色的海角 · AstroPaper 衍生主题</Text>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>04 / 10</Text>
+  </Box>
+</Slide>

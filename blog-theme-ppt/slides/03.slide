@@ -1,0 +1,61 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  position: 'relative',
+}}>
+  <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>01 · 源流与演进</Text>
+
+  <Box style={{ marginTop: 16, gap: 6 }}>
+    <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      上游 AstroPaper
+    </Text>
+    <Text style={{ fontSize: 18, color: '#5A718F' }}>
+      minimal · responsive · accessible · SEO-friendly Astro blog theme
+    </Text>
+  </Box>
+  <Box style={{ marginTop: 20, height: 1, background: '#CFDEF2' }} />
+
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 48, marginTop: 32, height: 420 }}>
+    <Box style={{ width: 600, gap: 10 }}>
+      <Image src="assets/astropaper_v5.png" style={{ width: 600, height: 338, objectFit: 'cover', border: '1px solid #CFDEF2' }} />
+      <Text style={{ fontSize: 14, color: '#5A718F' }}>
+        图：上游 AstroPaper v5 官方界面，本主题的分叉基线
+      </Text>
+    </Box>
+
+    <Box style={{ width: 464, gap: 14 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#175EEC' }}>
+        satnaing/astro-paper
+      </Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
+        由 Sat Naing 发起并维护，MIT 许可。基于作者个人博客打磨，以纸感极简、开箱即用的无障碍与 SEO 能力著称。
+      </Text>
+      <Box style={{ gap: 10, marginTop: 8 }}>
+        <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.5 }}>
+          <span style={{ color: '#175EEC', fontWeight: 'bold' }}>·</span> 类型安全 Markdown 与 Content Layer
+        </Text>
+        <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.5 }}>
+          <span style={{ color: '#175EEC', fontWeight: 'bold' }}>·</span> 明暗模式与多套预设配色
+        </Text>
+        <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.5 }}>
+          <span style={{ color: '#175EEC', fontWeight: 'bold' }}>·</span> Pagefind 静态搜索、草稿与分页
+        </Text>
+        <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.5 }}>
+          <span style={{ color: '#175EEC', fontWeight: 'bold' }}>·</span> Satori 动态 OG 图、Sitemap 与 RSS
+        </Text>
+      </Box>
+      <Text style={{ fontSize: 14, color: '#5A718F', lineHeight: 1.5, marginTop: 8 }}>
+        上游主线已迭代至 v7.2.1（2026-11），并新增 MDX、内置 i18n 与自定义插槽。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>蓝色的海角 · AstroPaper 衍生主题</Text>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>03 / 10</Text>
+  </Box>
+</Slide>

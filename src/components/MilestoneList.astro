@@ -1,0 +1,57 @@
+---
+import type { Milestone } from "@/data/milestones";
+import type { Lang } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+  items: Milestone[];
+}
+
+const { lang, items } = Astro.props;
+
+/** 按年份分组，年份与组内条目均按日期倒序 */
+const groups = new Map<string, Milestone[]>();
+for (const item of [...items].sort((a, b) => b.date.localeCompare(a.date))) {
+  const year = item.date.slice(0, 4);
+  const group = groups.get(year) ?? [];
+  group.push(item);
+  groups.set(year, group);
+}
+---
+
+{
+  Array.from(groups, ([year, list]) => (
+    <section class="mb-10" aria-label={year}>
+      <h2 class="text-2xl font-bold">
+        {year}
+        <sup class="text-sm">{list.length}</sup>
+      </h2>
+      <ol class="mt-4 border-s border-muted ps-6">
+        {list.map(item => (
+          <li class="relative pb-6 last:pb-0">
+            <span
+              aria-hidden="true"
+              class="absolute -start-[1.78rem] top-1.5 size-2 rounded-full bg-accent"
+            />
+            <time datetime={item.date} class="text-sm text-foreground/75">
+              {item.date}
+            </time>
+            <h3 class="mt-1 text-lg font-medium">
+              {item.href ? (
+                <a
+                  href={item.href}
+                  class="text-accent decoration-dashed underline-offset-4 hover:underline"
+                >
+                  {item.title[lang]}
+                </a>
+              ) : (
+                item.title[lang]
+              )}
+            </h3>
+            <p class="mt-1">{item.description[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))
+}

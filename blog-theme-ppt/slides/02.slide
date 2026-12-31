@@ -1,0 +1,38 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+}}>
+  <Box style={{ gap: 12 }}>
+    <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>CONTENTS</Text>
+    <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      内容概览
+    </Text>
+  </Box>
+
+  <Box style={{ marginTop: 48, gap: 0, width: 1160 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 96, borderTop: '1px solid #CFDEF2' }}>
+      <Text style={{ width: 120, fontSize: 32, fontWeight: 'bold', color: '#175EEC' }}>01</Text>
+      <Text style={{ width: 800, fontSize: 28, fontWeight: 'bold', color: '#142B4E' }}>源流与演进：上游 AstroPaper</Text>
+      <Text style={{ width: 240, fontSize: 18, color: '#5A718F', textAlign: 'right' }}>03 — 04</Text>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 96, borderTop: '1px solid #CFDEF2' }}>
+      <Text style={{ width: 120, fontSize: 32, fontWeight: 'bold', color: '#175EEC' }}>02</Text>
+      <Text style={{ width: 800, fontSize: 28, fontWeight: 'bold', color: '#142B4E' }}>技术栈与项目结构</Text>
+      <Text style={{ width: 240, fontSize: 18, color: '#5A718F', textAlign: 'right' }}>05</Text>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 96, borderTop: '1px solid #CFDEF2' }}>
+      <Text style={{ width: 120, fontSize: 32, fontWeight: 'bold', color: '#175EEC' }}>03</Text>
+      <Text style={{ width: 800, fontSize: 28, fontWeight: 'bold', color: '#142B4E' }}>双语内容、阅读与检索</Text>
+      <Text style={{ width: 240, fontSize: 18, color: '#5A718F', textAlign: 'right' }}>06 — 08</Text>
+    </Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', height: 96, borderTop: '1px solid #CFDEF2', borderBottom: '1px solid #CFDEF2' }}>
+      <Text style={{ width: 120, fontSize: 32, fontWeight: 'bold', color: '#175EEC' }}>04</Text>
+      <Text style={{ width: 800, fontSize: 28, fontWeight: 'bold', color: '#142B4E' }}>性能与部署实践</Text>
+      <Text style={{ width: 240, fontSize: 18, color: '#5A718F', textAlign: 'right' }}>09</Text>
+    </Box>
+  </Box>
+</Slide>

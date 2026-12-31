@@ -1,0 +1,61 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#FFFFFF',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  position: 'relative',
+}}>
+  <Text style={{ fontSize: 14, color: '#5A718F', letterSpacing: 2 }}>03 · 阅读体验</Text>
+
+  <Box style={{ marginTop: 16, gap: 6 }}>
+    <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#142B4E', lineHeight: 1.2 }}>
+      阅读体验增强
+    </Text>
+    <Text style={{ fontSize: 18, color: '#5A718F' }}>
+      在 AstroPaper 的文章页之上补齐目录、代码与互动细节
+    </Text>
+  </Box>
+  <Box style={{ marginTop: 20, height: 1, background: '#CFDEF2' }} />
+
+  <Box style={{ flexDirection: 'row', gap: 30, marginTop: 40, height: 400 }}>
+    <Box style={{ width: 400, background: '#F4F8FE', padding: 28, gap: 16 }}>
+      <Box style={{ height: 3, width: 48, background: '#175EEC' }} />
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#142B4E' }}>双形态目录</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.65 }}>
+        文章含 3 节以上自动生成目录：窄屏使用内联折叠面板，视口 ≥1536px 时在正文右侧留白显示悬浮目录，随滚动高亮当前节。
+      </Text>
+      <Text style={{ fontSize: 16, color: '#5A718F', lineHeight: 1.5 }}>
+        只取 h2 / h3 标题，并在换页时清理监听，避免视图切换后重复绑定。
+      </Text>
+    </Box>
+
+    <Box style={{ width: 360, background: '#F4F8FE', padding: 28, gap: 16 }}>
+      <Box style={{ height: 3, width: 48, background: '#175EEC' }} />
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#142B4E' }}>代码与篇幅</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.65 }}>
+        Shiki 明暗双主题（min-light / night-owl）搭配文件名、行高亮与 diff 变换，代码块带一键复制按钮。
+      </Text>
+      <Text style={{ fontSize: 16, color: '#5A718F', lineHeight: 1.5 }}>
+        篇幅按「中文字 + 西文词」统计，中文以 300 字/分钟估算阅读时长。
+      </Text>
+    </Box>
+
+    <Box style={{ width: 340, background: '#F4F8FE', padding: 28, gap: 16 }}>
+      <Box style={{ height: 3, width: 48, background: '#175EEC' }} />
+      <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#142B4E' }}>导航与评论</Text>
+      <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.65 }}>
+        用 sessionStorage 维护站内返回历史栈，文章页顶部显示阅读进度条。
+      </Text>
+      <Text style={{ fontSize: 16, color: '#5A718F', lineHeight: 1.5 }}>
+        Artalk 评论同步站点明暗模式；Umami 统计仅在生产环境注入。
+      </Text>
+    </Box>
+  </Box>
+
+  <Box style={{ position: 'absolute', top: 670, left: 60, width: 1160, flexDirection: 'row', justifyContent: 'space-between' }}>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>蓝色的海角 · AstroPaper 衍生主题</Text>
+    <Text style={{ fontSize: 14, color: '#5A718F' }}>07 / 10</Text>
+  </Box>
+</Slide>

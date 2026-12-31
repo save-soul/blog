@@ -1,0 +1,29 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#0B2149',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  justifyContent: 'space-between',
+}}>
+  <Box style={{ gap: 16 }}>
+    <Text style={{ fontSize: 16, color: '#8FBDF5', letterSpacing: 3 }}>
+      BLOG THEME / BLUE CAPE
+    </Text>
+  </Box>
+
+  <Box style={{ gap: 24, width: 1000 }}>
+    <Text style={{ fontSize: 96, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.15 }}>
+      蓝色的海角
+    </Text>
+    <Box style={{ width: 120, height: 3, background: '#175EEC' }} />
+    <Text style={{ fontSize: 30, color: '#D7E4FA', lineHeight: 1.4 }}>
+      基于上游 AstroPaper 的个人博客主题
+    </Text>
+  </Box>
+
+  <Text style={{ fontSize: 18, color: '#8FBDF5', letterSpacing: 1 }}>
+    Astro 7.5.5  ·  Tailwind CSS 4  ·  中英双语  ·  likeit.dev
+  </Text>
+</Slide>

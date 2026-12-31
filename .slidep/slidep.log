@@ -1,0 +1,4 @@
+=== boot pid=21968 ts=2026-12-31 15:22:17.101 cwd=d:\Code\blog argv=C:\Users\null\.workbuddy\binaries\node\versions\22.23.4-6\node_modules\@tencent\slidep\dist\index.js create D:/Code/blog/blog-theme-ppt/博客主题介绍.pptx ===
+[2026-12-31 15:22:17.100] [INFO ] [pid=21968] [editor-client] open send url=http://127.0.0.1:39099/t/32e844542f01c2288978a143ca400028fa2783f5636deb77a3abc1a09d2b5eb7/localapi/open filePath=D:\Code\blog\blog-theme-ppt\博客主题介绍.pptx
+[2026-12-31 15:22:17.199] [INFO ] [pid=21968] [editor-client] open ok fileId=9C0F3069 fileType=slide filePath=D:\Code\blog\blog-theme-ppt\博客主题介绍.pptx ms=92
+[2026-12-31 15:22:17.211] [INFO ] [pid=21968] [mcp] mcp:slide_get_info response ms=10

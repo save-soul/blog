@@ -61,6 +61,8 @@ Sitemap: [sitemap-index.xml](${absolute("/sitemap-index.xml")})
 - [English home](${absolute("/en/")}): English home
 - [About (中文)](${absolute("/about/")}): 关于作者与博客由来
 - [About (English)](${absolute("/en/about/")}): About the author and the blog
+- [Milestones (中文)](${absolute("/milestones/")}): 博客大事记
+- [Milestones (English)](${absolute("/en/milestones/")}): Blog milestones
 - [Links (中文)](${absolute("/links/")}) / [Links (English)](${absolute("/en/links/")})
 - [Archives (中文)](${absolute("/archives/")}) / [Archives (English)](${absolute("/en/archives/")})
 - [Tags (中文)](${absolute("/tags/")}) / [Tags (English)](${absolute("/en/tags/")})

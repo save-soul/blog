@@ -20,6 +20,7 @@ import {
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
+import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import { SITE } from "@/config";
 import { BLOG_EN_PATH, BLOG_PATH } from "@/utils/contentPaths";
 import { getSiteInfo, tFor } from "@/i18n/utils";
@@ -141,6 +142,52 @@ const nextPost =
     data-copy-label={t("copy.copy")}
     data-copied-label={t("copy.copied")}
   >
+    {
+      /* 宽屏侧边目录：sticky 轨道高度 1px，不占正文流；
+         起点与文章标题顶部对齐，初始随正文滚动，到顶部阈值后吸附不动。 */
+      toc.length >= 3 && (
+        <div class="toc-rail" data-pagefind-ignore>
+          <aside
+            aria-label={t("toc.title")}
+            data-floating-toc
+            class="toc-floating"
+          >
+            <p class="toc-head">
+              <span>{t("toc.title")}</span>
+              <span class="toc-count">{toc.length} {t("toc.sections")}</span>
+            </p>
+            <ol class="toc-list">
+              {toc.map(heading => (
+                <li class:list={["toc-item", { "toc-h2": heading.depth === 2 }]}>
+                  <a
+                    href={`#${heading.slug}`}
+                    class:list={["toc-link", { "toc-sub": heading.depth === 3 }]}
+                    title={heading.text}
+                  >
+                    <IconChevronRight
+                      class="toc-marker size-3 flex-none"
+                      aria-hidden="true"
+                    />
+                    <span class="toc-text">{heading.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              class="toc-back-to-top"
+              data-toc-back-to-top
+              aria-label={t("main.backToTop")}
+              title={t("main.backToTop")}
+            >
+              <IconArrowNarrowUp class="size-3.5 flex-none" aria-hidden="true" />
+              <span>{t("main.backToTop")}</span>
+            </button>
+          </aside>
+        </div>
+      )
+    }
+
     <h1
       transition:name={slugifyStr(title)}
       class="inline-block text-2xl font-bold text-accent sm:text-3xl"
@@ -160,84 +207,6 @@ const nextPost =
       <span aria-hidden="true" class="max-sm:hidden">|</span>
       <EditPost {hideEditPost} {post} class="max-sm:hidden" />
     </div>
-    {
-      /* 正文目录：节数多时默认收起，免得把正文推到屏幕外 */
-      toc.length >= 3 && (
-        <nav
-          aria-label={t("toc.title")}
-          data-pagefind-ignore
-          class="toc-inline mx-auto mt-8 max-w-app rounded border border-dashed border-border px-4 py-3"
-        >
-          <details class="group/toc" open={toc.length <= 8}>
-            <summary class="flex cursor-pointer list-none items-baseline gap-2 [&::-webkit-details-marker]:hidden">
-              <span class="text-sm font-medium">{t("toc.title")}</span>
-              <sup class="text-xs opacity-70">{toc.length} {t("toc.sections")}</sup>
-              <IconChevronRight class="ms-auto size-4 self-center transition-transform group-open/toc:rotate-90" />
-            </summary>
-            <ol class="mt-3 space-y-1.5 text-sm">
-              {toc.map(heading => (
-                <li class:list={["flex gap-2", { "ms-4": heading.depth === 3 }]}>
-                  <span aria-hidden="true" class="select-none opacity-70">
-                    ·
-                  </span>
-                  <a
-                    href={`#${heading.slug}`}
-                    class="opacity-80 decoration-dashed underline-offset-4 hover:text-accent hover:underline hover:opacity-100"
-                  >
-                    {heading.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </details>
-        </nav>
-      )
-    }
-
-    {
-      /* 宽屏悬浮目录：仅在视口足够宽时显示，落在正文旁留白里，不挤压也不遮挡正文。
-         窄屏不显示（用上方内联目录）。 */
-      toc.length >= 3 && (
-        <aside
-          aria-label={t("toc.title")}
-          data-pagefind-ignore
-          data-floating-toc
-          class="toc-floating"
-        >
-          <p class="toc-head">
-            <span>{t("toc.title")}</span>
-            <span class="toc-count">{toc.length} {t("toc.sections")}</span>
-          </p>
-          <ol class="toc-list">
-            {toc.map(heading => (
-              <li class:list={["toc-item", { "toc-h2": heading.depth === 2 }]}>
-                <a
-                  href={`#${heading.slug}`}
-                  class:list={["toc-link", { "toc-sub": heading.depth === 3 }]}
-                  title={heading.text}
-                >
-                  <IconChevronRight
-                    class="toc-marker size-3 flex-none"
-                    aria-hidden="true"
-                  />
-                  <span class="toc-text">{heading.text}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <button
-            type="button"
-            class="toc-back-to-top"
-            data-toc-back-to-top
-            aria-label={t("main.backToTop")}
-            title={t("main.backToTop")}
-          >
-            <IconArrowNarrowUp class="size-3.5 flex-none" aria-hidden="true" />
-            <span>{t("main.backToTop")}</span>
-          </button>
-        </aside>
-      )
-    }
 
     <article
       id="article"
@@ -255,6 +224,59 @@ const nextPost =
     </ul>
 
     <BackToTopButton />
+
+    {
+      /* 窄屏悬浮目录：点击悬浮按钮弹出浮层目录（参考 Astro 官方目录交互），
+         不再把目录内联在正文顶部。 */
+      toc.length >= 3 && (
+        <div class="toc-mobile" data-toc-mobile data-pagefind-ignore>
+          <div id="toc-mobile-panel" class="toc-mobile-panel" data-toc-panel hidden>
+            <p class="toc-head">
+              <span>{t("toc.title")}</span>
+              <span class="toc-count">{toc.length} {t("toc.sections")}</span>
+            </p>
+            <ol class="toc-list">
+              {toc.map(heading => (
+                <li class:list={["toc-item", { "toc-h2": heading.depth === 2 }]}>
+                  <a
+                    href={`#${heading.slug}`}
+                    class:list={["toc-link", { "toc-sub": heading.depth === 3 }]}
+                    title={heading.text}
+                  >
+                    <IconChevronRight
+                      class="toc-marker size-3 flex-none"
+                      aria-hidden="true"
+                    />
+                    <span class="toc-text">{heading.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              class="toc-back-to-top"
+              data-toc-back-to-top
+              aria-label={t("main.backToTop")}
+              title={t("main.backToTop")}
+            >
+              <IconArrowNarrowUp class="size-3.5 flex-none" aria-hidden="true" />
+              <span>{t("main.backToTop")}</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="toc-mobile-btn"
+            data-toc-toggle
+            aria-expanded="false"
+            aria-controls="toc-mobile-panel"
+            aria-label={t("toc.title")}
+            title={t("toc.title")}
+          >
+            <IconMenuDeep class="size-5" aria-hidden="true" />
+          </button>
+        </div>
+      )
+    }
 
     <ShareLinks />
 
@@ -297,27 +319,36 @@ const nextPost =
 </Layout>
 
 <style>
-  /* 宽屏悬浮目录：默认隐藏，仅在视口足够宽（≥1536px）时显示。
-     max-w-app 在 2xl 为 1024px，此时右侧留白足以容纳侧栏而不挤压/遮挡正文。 */
-  .toc-floating {
+  /* 参考 Astro 官方目录：宽屏 sticky 侧栏、窄屏悬浮按钮 + 浮层。
+     两套目录默认隐藏，由视口断点决定显示哪一套。 */
+  .toc-rail,
+  .toc-floating,
+  .toc-mobile {
     display: none;
   }
+
   @media (min-width: 1536px) {
+    /* 1px 高的 sticky 轨道：起点与文章标题顶部对齐，初始随正文滚动，
+       到 top 阈值后吸附不动，本身不占正文流；目录以绝对定位落在正文右侧留白中。
+       max-w-app 在 2xl 为 64rem（1024px），右侧留白足以容纳侧栏。 */
+    .toc-rail {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      width: 100%;
+      height: 1px;
+      margin-bottom: -1px;
+      z-index: 20;
+    }
     .toc-floating {
       display: block;
-      position: fixed;
-      top: 6rem;
-      /* 正文半宽跟随 max-w-app（2xl = 64rem = 1024px，半宽 32rem）；视口较窄时
-         退化为 calc(50vw - 1rem)。以后调整 max-w-app 只需改这里的 32rem。 */
-      --post-half: min(32rem, calc(50vw - 1rem));
-      --toc-gap: 1.5rem;
-      --toc-edge: 1.5rem;
-      left: calc(50% + var(--post-half) + var(--toc-gap));
-      width: min(
-        18rem,
-        calc(50vw - var(--post-half) - var(--toc-gap) - var(--toc-edge))
-      );
-      max-height: calc(100vh - 8rem);
+      position: absolute;
+      top: 0;
+      /* 100% 即正文内容右边缘，再留 1.5rem 间隙；
+         宽度按「视口半宽 - 正文半宽 32rem - 左右留白 3rem」收缩。 */
+      left: calc(100% + 1.5rem);
+      width: min(18rem, calc(50vw - 32rem - 3rem));
+      max-height: calc(100vh - 3rem);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
@@ -327,8 +358,8 @@ const nextPost =
     .toc-floating::-webkit-scrollbar {
       display: none;
     }
-    /* 宽屏用悬浮目录，内联（会推低正文）的就不显示了 */
-    .toc-inline {
+    /* 宽屏且有目录时，隐藏正文里的返回顶部，侧栏底部已有同款按钮 */
+    :global(body:has([data-floating-toc]) #btt-btn-container) {
       display: none;
     }
 
@@ -345,6 +376,59 @@ const nextPost =
         font-size: 12px;
       }
     }
+  }
+
+  @media (max-width: 1535px) {
+    /* 窄屏：右下角只留一个悬浮目录按钮，返回顶部收进目录浮层底部，
+       避免两个悬浮按钮叠在一起。无目录的短文章不受影响。 */
+    .toc-mobile {
+      position: fixed;
+      inset-inline-end: 1rem;
+      bottom: 2rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+    :global(body:has([data-toc-mobile]) #btt-btn-container) {
+      display: none;
+    }
+  }
+
+  /* 纯图标圆形悬浮按钮，尺寸与主题原有的返回顶部按钮（size-14）一致 */
+  .toc-mobile-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    cursor: pointer;
+  }
+  .toc-mobile-btn:hover {
+    color: var(--accent);
+  }
+  .toc-mobile-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+  }
+
+  .toc-mobile-panel {
+    width: min(20rem, calc(100vw - 2rem));
+    max-height: min(70vh, 28rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--background);
+    padding: 0.75rem 1rem;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+  }
+  .toc-mobile-panel[hidden] {
+    display: none;
   }
 
   .toc-head {
@@ -403,7 +487,7 @@ const nextPost =
     overflow: hidden;
   }
 
-  /* 目录底部的返回顶部：仅在宽屏悬浮目录里出现，窄屏仍用右下角那个按钮 */
+  /* 目录底部的返回顶部：宽屏侧栏与窄屏浮层共用 */
   .toc-back-to-top {
     display: flex;
     align-items: center;
@@ -411,22 +495,20 @@ const nextPost =
     width: 100%;
     margin-top: 10px;
     padding: 8px 4px 0 0;
+    /* 分割线独立于 hover 状态：只让文字/图标变亮，不连带分隔线一起高亮 */
     border-top: 1px solid var(--border);
     font-size: 13px;
     text-align: start;
-    opacity: 0.7;
     cursor: pointer;
+  }
+  .toc-back-to-top > * {
+    opacity: 0.7;
   }
   .toc-back-to-top:hover {
     color: var(--accent);
-    opacity: 1;
   }
-  /* 宽屏且有悬浮目录时，隐藏正文里那个返回顶部，避免重复；
-     短文章没有悬浮目录时仍保留原按钮。:has 限定「确实渲染了目录」的情况。 */
-  @media (min-width: 1536px) {
-    :global(body:has([data-floating-toc]) #btt-btn-container) {
-      display: none;
-    }
+  .toc-back-to-top:hover > * {
+    opacity: 1;
   }
 
   /* 当前阅读到的节：箭头 + accent 文字。
@@ -438,11 +520,11 @@ const nextPost =
   .toc-sub .toc-marker {
     margin-top: 3px;
   }
-  .toc-floating a.toc-active {
+  .toc-link.toc-active {
     color: var(--accent);
     opacity: 1;
   }
-  .toc-floating a.toc-active .toc-marker {
+  .toc-link.toc-active .toc-marker {
     visibility: visible;
   }
 </style>
@@ -563,55 +645,81 @@ const nextPost =
   }
   attachCopyButtons();
 
-  /** 悬浮目录 scroll-spy + 目录底部返回顶部，统一走一套 cleanup 生命周期。
+  /** 目录 scroll-spy、窄屏浮层开关与返回顶部，统一走一套 cleanup 生命周期。
    *  参考官方组件：每次初始化先撤销上一次的监听，告别全局标志位防重复；
    *  view transition 换页前也主动清理，避免监听器堆积。 */
-  var tocCleanup;
+  let tocCleanup;
 
   function initToc() {
     tocCleanup?.();
     tocCleanup = undefined;
 
-    var toc = document.querySelector("[data-floating-toc]");
-    var backBtn = document.querySelector("[data-toc-back-to-top]");
-    if (!toc || !backBtn) return;
+    const desktopToc = document.querySelector("[data-floating-toc]");
+    const mobileToc = document.querySelector("[data-toc-mobile]");
+    const panel = document.querySelector("[data-toc-panel]");
+    const toggle = document.querySelector("[data-toc-toggle]");
+    if (!desktopToc || !mobileToc || !panel || !toggle) return;
 
-    var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
-    var pairs = [];
+    const containers = [desktopToc, panel];
+    const links = containers.flatMap(c =>
+      Array.from(c.querySelectorAll('a[href^="#"]'))
+    );
+    const backBtns = Array.from(document.querySelectorAll("[data-toc-back-to-top]"));
+    // 同一个标题在宽屏侧栏与窄屏浮层各有一份链接，按 slug 合并成一组
+    const bySlug = new Map();
     for (const link of links) {
-      var id = decodeURIComponent(link.getAttribute("href").slice(1));
-      var el = document.getElementById(id);
-      if (el) pairs.push({ el: el, link: link });
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      let entry = bySlug.get(id);
+      if (!entry) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        entry = { el: el, links: [] };
+        bySlug.set(id, entry);
+      }
+      entry.links.push(link);
     }
+    const pairs = Array.from(bySlug.values());
     if (!pairs.length) return;
 
     // 活动线：视口顶部往下一点（含 heading 的 scroll-margin-block:1rem ≈ 16px）
-    var ACTIVE_LINE = 24;
-    var ticking = false;
-    var frame = 0;
+    const ACTIVE_LINE = 24;
+    let ticking = false;
+    let frame = 0;
+    let active = null;
+
+    function scrollContainersToActive() {
+      if (!active) return;
+      for (const container of containers) {
+        if (container.hidden || container.getBoundingClientRect().width === 0) continue;
+        const activeLink = active.links.find(link => container.contains(link));
+        if (!activeLink) continue;
+        // 只改目录自身的 scrollTop，不用 scrollIntoView —— 后者会连带滚页面
+        const box = container.getBoundingClientRect();
+        const row = activeLink.getBoundingClientRect();
+        if (row.top < box.top) container.scrollTop += row.top - box.top - 8;
+        else if (row.bottom > box.bottom) container.scrollTop += row.bottom - box.bottom + 8;
+      }
+    }
 
     function computeActive() {
       ticking = false;
       // 滚到页面底部时，最后一节可能永远越不过活动线，强制选中最后一个
-      var atBottom =
+      const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
-      var current = null;
+      let current = null;
       for (const pair of pairs) {
         if (pair.el.getBoundingClientRect().top <= ACTIVE_LINE) current = pair.el;
         else break;
       }
       if (atBottom) current = pairs[pairs.length - 1].el;
+      if (active?.el === current) return;
+      active = pairs.find(pair => pair.el === current) ?? null;
       for (const link of links) link.classList.remove("toc-active");
-      var hit = pairs.find(pair => pair.el === current);
-      if (hit) {
-        hit.link.classList.add("toc-active");
-        // 只改侧栏的 scrollTop，不用 scrollIntoView —— 后者会连带滚页面
-        var box = toc.getBoundingClientRect();
-        var row = hit.link.getBoundingClientRect();
-        if (row.top < box.top) toc.scrollTop += row.top - box.top - 8;
-        else if (row.bottom > box.bottom) toc.scrollTop += row.bottom - box.bottom + 8;
+      if (active) {
+        for (const link of active.links) link.classList.add("toc-active");
       }
+      scrollContainersToActive();
     }
 
     function onScroll() {
@@ -621,15 +729,42 @@ const nextPost =
       }
     }
 
-    var onClick = () => {
+    const onClick = () => {
+      active = null;
       for (const link of links) link.classList.remove("toc-active");
     };
-    for (const pair of pairs) {
-      pair.link.addEventListener("click", onClick);
+    for (const link of links) link.addEventListener("click", onClick);
+
+    function setPanelOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) scrollContainersToActive();
     }
 
-    var onBackToTop = () => {
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const onToggle = e => {
+      // 阻断冒泡，避免刚展开就被 document 上的「点外部关闭」误收起
+      e.stopPropagation();
+      setPanelOpen(panel.hidden);
+    };
+    const onPanelClick = e => {
+      // 点目录项（或返回顶部）后收起浮层，与 Astro 官方目录一致
+      if (e.target.closest("a, button")) setPanelOpen(false);
+    };
+    const onDocumentClick = e => {
+      if (!panel.hidden && !mobileToc.contains(e.target)) setPanelOpen(false);
+    };
+    const onKeyDown = e => {
+      if (e.key === "Escape" && !panel.hidden) {
+        setPanelOpen(false);
+        toggle.focus();
+      }
+    };
+    const onResize = () => {
+      if (!panel.hidden && window.innerWidth >= 1536) setPanelOpen(false);
+    };
+
+    const onBackToTop = () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({
         left: 0,
         top: 0,
@@ -637,14 +772,24 @@ const nextPost =
       });
     };
 
+    toggle.addEventListener("click", onToggle);
+    panel.addEventListener("click", onPanelClick);
+    document.addEventListener("click", onDocumentClick);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
-    backBtn.addEventListener("click", onBackToTop);
+    for (const btn of backBtns) btn.addEventListener("click", onBackToTop);
     computeActive();
 
     tocCleanup = () => {
       window.removeEventListener("scroll", onScroll);
-      backBtn.removeEventListener("click", onBackToTop);
-      for (const pair of pairs) pair.link.removeEventListener("click", onClick);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("click", onDocumentClick);
+      document.removeEventListener("keydown", onKeyDown);
+      toggle.removeEventListener("click", onToggle);
+      panel.removeEventListener("click", onPanelClick);
+      for (const link of links) link.removeEventListener("click", onClick);
+      for (const btn of backBtns) btn.removeEventListener("click", onBackToTop);
       cancelAnimationFrame(frame);
     };
   }
@@ -668,4 +813,10 @@ const nextPost =
 
   document.addEventListener("astro:page-load", initPostScripts);
   document.addEventListener("astro:before-swap", cleanupPostScripts);
+  // 模块脚本可能晚于首次 astro:page-load 执行，兜底立即初始化一次
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPostScripts, { once: true });
+  } else {
+    initPostScripts();
+  }
 </script>

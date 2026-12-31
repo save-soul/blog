@@ -1,0 +1,24 @@
+<Slide style={{
+  width: 1280,
+  height: 720,
+  background: '#0B2149',
+  padding: 60,
+  fontFamily: 'Arial',
+  eaFontFamily: 'Microsoft YaHei',
+  justifyContent: 'space-between',
+}}>
+  <Box style={{ gap: 16 }}>
+    <Text style={{ fontSize: 16, color: '#8FBDF5', letterSpacing: 3 }}>BLUE CAPE / THANK YOU</Text>
+  </Box>
+
+  <Box style={{ width: 1040, gap: 28 }}>
+    <Text style={{ fontSize: 46, fontWeight: 'bold', color: '#FFFFFF', lineHeight: 1.45 }}>
+      在 AstroPaper 的骨架上，长成一座中英双语、可检索、可引用的个人博客。
+    </Text>
+    <Box style={{ width: 120, height: 3, background: '#175EEC' }} />
+  </Box>
+
+  <Text style={{ fontSize: 18, color: '#8FBDF5', lineHeight: 1.6 }}>
+    蓝色的海角 · https://likeit.dev  |  上游 AstroPaper · github.com/satnaing/astro-paper (MIT)
+  </Text>
+</Slide>
