@@ -188,7 +188,6 @@ const structuredData = pubDatetime
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <!-- Favicon：小尺寸 PNG 优先，供浏览器与第三方抓取器（如博客聚合站）识别 -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -204,14 +203,12 @@ const structuredData = pubDatetime
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
-    <!-- General Meta Tags -->
     <title>{resolvedTitle}</title>
     <meta name="title" content={resolvedTitle} />
     <meta name="description" content={resolvedDescription} />
     <meta name="keywords" content={resolvedKeywords} />
     <meta name="author" content={author} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <!-- 生成式引擎可读的站点索引与全文语料 -->
     <link
       rel="alternate"
       type="text/plain"
@@ -219,7 +216,6 @@ const structuredData = pubDatetime
       href={new URL("/llms.txt", SITE.website).href}
     />
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content={pubDatetime ? "article" : "website"} />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:locale" content={site.ogLocale} />
@@ -239,7 +235,6 @@ const structuredData = pubDatetime
     )}
     <meta property="og:image:alt" content={resolvedHeadline} />
 
-    <!-- Article Published/Modified time -->
     {
       pubDatetime && (
         <meta
@@ -261,7 +256,6 @@ const structuredData = pubDatetime
         tags?.map(tag => <meta property="article:tag" content={tag} />)
     }
 
-    <!-- 学术 / AI 引用元数据：明确标题、作者、发布日期与语言归属 -->
     {isPost && <meta name="citation_title" content={resolvedHeadline} />}
     {isPost && <meta name="citation_author" content={author} />}
     {
@@ -283,7 +277,6 @@ const structuredData = pubDatetime
     {isPost && <meta name="citation_language" content={site.htmlLang} />}
     {isPost && <meta name="citation_journal_title" content={site.title} />}
 
-    <!-- Twitter（Twitter 读的是 name= 而不是 property=） -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalHref} />
     <meta name="twitter:title" content={resolvedTitle} />
@@ -291,7 +284,6 @@ const structuredData = pubDatetime
     <meta name="twitter:image" content={socialImageURL} />
     <meta name="twitter:image:alt" content={resolvedHeadline} />
 
-    <!-- Google JSON-LD Structured data -->
     <script
       type="application/ld+json"
       is:inline
@@ -305,8 +297,6 @@ const structuredData = pubDatetime
       />
     )}
 
-    <!-- Enable RSS feed auto-discovery  -->
-    <!-- https://docs.astro.build/en/recipes/rss/#enabling-rss-feed-auto-discovery -->
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -335,7 +325,6 @@ const structuredData = pubDatetime
   <body>
     <slot />
     
-    <!-- Umami Analytics - Only load in production -->
     {import.meta.env.PROD && <script is:inline src="/js/umami.js"></script>}
 
     <script>

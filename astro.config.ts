@@ -116,6 +116,8 @@ export default defineConfig({
         "form-action 'self'",
         "img-src 'self' data: https:",
         "font-src 'self' data: https://cdn.jsdelivr.net",
+        // Artalk 控制中心（sidebar）以跨源 iframe 嵌入，需单独放行 frame-src
+        "frame-src 'self' https://artalk.likeit.dev",
         "connect-src 'self' https://artalk.likeit.dev https://cloud.umami.is",
         "upgrade-insecure-requests",
       ],
