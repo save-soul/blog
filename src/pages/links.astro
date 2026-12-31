@@ -1,0 +1,16 @@
+---
+import AboutLayout from "@/layouts/AboutLayout.astro";
+import FriendLinks from "@/components/FriendLinks.astro";
+import { friends, resume } from "@/data/friends";
+import { tFor } from "@/i18n/utils";
+
+const { lang, t } = tFor(Astro);
+const frontmatter = {
+  title: t("links.title"),
+  description: t("links.desc"),
+};
+---
+
+<AboutLayout {frontmatter}>
+  <FriendLinks {lang} items={[...friends, resume]} />
+</AboutLayout>

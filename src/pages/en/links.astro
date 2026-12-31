@@ -1,8 +1,10 @@
 ---
 import AboutLayout from "@/layouts/AboutLayout.astro";
+import FriendLinks from "@/components/FriendLinks.astro";
+import { friends, resume } from "@/data/friends";
 import { tFor } from "@/i18n/utils";
 
-const { t } = tFor(Astro);
+const { lang, t } = tFor(Astro);
 const frontmatter = {
   title: t("links.title"),
   description: t("links.desc"),
@@ -10,5 +12,5 @@ const frontmatter = {
 ---
 
 <AboutLayout {frontmatter}>
-  <p><a href="https://zwg.me/" target="_blank">{t("links.resume")}</a></p>
+  <FriendLinks {lang} items={[...friends, resume]} />
 </AboutLayout>

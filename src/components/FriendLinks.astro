@@ -1,0 +1,41 @@
+---
+import type { FriendLink } from "@/data/friends";
+import type { Lang } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+  items: FriendLink[];
+}
+
+const { lang, items } = Astro.props;
+
+const hostnameOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+---
+
+{/* 沿用文章列表（Card）的排版：条目 my-6 留白分隔，
+    仅站名为链接（text-lg font-medium 强调色、悬停虚线下划线），
+    域名弱化、简介为普通正文，不参与链接高亮。 */}
+<ul class="not-prose m-0 list-none p-0">
+  {
+    items.map(item => (
+      <li class="my-6">
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block text-lg font-medium text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline focus-visible:underline-offset-0"
+        >
+          {item.name[lang]}
+        </a>
+        <span class="ml-2 text-sm opacity-60">{hostnameOf(item.url)}</span>
+        <p class="mt-1 leading-relaxed">{item.desc[lang]}</p>
+      </li>
+    ))
+  }
+</ul>
