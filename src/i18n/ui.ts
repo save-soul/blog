@@ -80,7 +80,7 @@ export const ui = {
     "milestones.pageDesc": "记录本博客建设与演进中的重要时刻",
     "milestones.desc": "蓝色海角博客大事记，按时间倒序记录建站、基础设施与重大功能演进等节点。",
     "links.title": "友链",
-    "links.desc": "友情链接：同路 SameWay 中文独立博客目录，以及作者的个人简历。",
+    "links.desc": "一些值得一逛的个人博客与站点，以及作者的个人简历。",
 
     "comments.title": "评论",
     "share.label": "分享到:",
@@ -182,7 +182,7 @@ export const ui = {
     "milestones.pageDesc": "Key moments in the making of this blog",
     "milestones.desc": "A chronological record of Blue Cape's milestones: launch, infrastructure changes, and major feature updates.",
     "links.title": "Links",
-    "links.desc": "Friends: SameWay, a directory of Chinese independent blogs, and the author's resume.",
+    "links.desc": "Some personal blogs and sites worth a visit, along with the author's resume.",
 
     "comments.title": "Comments",
     "share.label": "Share:",
