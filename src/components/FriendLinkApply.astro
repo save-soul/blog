@@ -55,6 +55,8 @@ const fieldClass =
     <button
       type="button"
       data-friend-apply-open
+      commandfor="friend-apply-dialog"
+      command="show-modal"
       aria-haspopup="dialog"
       aria-controls="friend-apply-dialog"
       class="shrink-0 rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-accent hover:text-background"
@@ -79,6 +81,8 @@ const fieldClass =
         <button
           type="button"
           data-friend-apply-close
+          commandfor="friend-apply-dialog"
+          command="close"
           aria-label={t("links.apply.close")}
           class="-mr-1 rounded p-1 text-foreground/70 transition-colors hover:text-foreground"
         >
@@ -126,6 +130,8 @@ const fieldClass =
           data-label-email={t("links.apply.formEmail")}
           data-label-mutual={t("links.apply.formMutual")}
           data-mutual-value={t("links.apply.mutualYes")}
+          data-label-compliance={t("links.apply.formCompliance")}
+          data-compliance-value={t("links.apply.complianceYes")}
           class="grid gap-3 sm:grid-cols-2"
         >
           <label class="block text-sm text-foreground">
@@ -175,6 +181,13 @@ const fieldClass =
               <span class="text-accent" aria-hidden="true">*</span>
             </span>
           </label>
+          <label class="flex items-start gap-2 text-sm text-foreground sm:col-span-2">
+            <input type="checkbox" name="compliance" required class="mt-1 accent-[var(--accent)]" />
+            <span class="opacity-85">
+              {t("links.apply.formCompliance")}
+              <span class="text-accent" aria-hidden="true">*</span>
+            </span>
+          </label>
           <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
             <button
               type="submit"
@@ -206,18 +219,22 @@ const fieldClass =
     if (dialog && openButton && dialog.dataset.bound !== "true") {
       dialog.dataset.bound = "true";
 
-      const openDialog = () => {
-        if (typeof dialog.showModal === "function") {
-          if (!dialog.open) dialog.showModal();
-        } else {
-          dialog.setAttribute("open", "");
-        }
-      };
-
-      openButton.addEventListener("click", openDialog);
-      dialog
-        .querySelector<HTMLButtonElement>("[data-friend-apply-close]")
-        ?.addEventListener("click", () => dialog.close());
+      // 原生 commandfor/command 已负责开合；仅在浏览器不支持时用脚本兜底，
+      // 避免脚本晚加载（冷缓存 / 首次部署）时点击入口无响应
+      const supportsCommand = "commandForElement" in HTMLButtonElement.prototype;
+      if (!supportsCommand) {
+        const openDialog = () => {
+          if (typeof dialog.showModal === "function") {
+            if (!dialog.open) dialog.showModal();
+          } else {
+            dialog.setAttribute("open", "");
+          }
+        };
+        openButton.addEventListener("click", openDialog);
+        dialog
+          .querySelector<HTMLButtonElement>("[data-friend-apply-close]")
+          ?.addEventListener("click", () => dialog.close());
+      }
       // 点到遮罩区域时事件目标是 dialog 本身，据此关闭弹窗
       dialog.addEventListener("click", event => {
         if (event.target === dialog) dialog.close();
@@ -255,6 +272,8 @@ const fieldClass =
             email: form.dataset.labelEmail ?? "",
             mutual: form.dataset.labelMutual ?? "",
             mutualValue: form.dataset.mutualValue ?? "",
+            compliance: form.dataset.labelCompliance ?? "",
+            complianceValue: form.dataset.complianceValue ?? "",
           },
         });
 

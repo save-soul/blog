@@ -19,6 +19,9 @@ export interface FriendApplyLabels {
   mutual: string;
   /** 勾选“已添加本站友链”时写入正文的值 */
   mutualValue: string;
+  /** 内容合法合规承诺项的字段名与确认值 */
+  compliance: string;
+  complianceValue: string;
 }
 
 export interface FriendApplyUrls {
@@ -59,6 +62,7 @@ export function buildFriendApplyUrls({
   lines.push(`- ${labels.desc}: ${data.desc}`);
   if (data.email) lines.push(`- ${labels.email}: ${data.email}`);
   lines.push(`- ${labels.mutual}: ${labels.mutualValue}`);
+  lines.push(`- ${labels.compliance}: ${labels.complianceValue}`);
 
   const body = lines.join("\n");
 

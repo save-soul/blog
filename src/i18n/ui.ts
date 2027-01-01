@@ -110,6 +110,8 @@ export const ui = {
     "links.apply.submitEmail": "改用邮件提交",
     "links.apply.formNote": "提交会打开预填内容的 GitHub Issue 页面，需要登录 GitHub；也可以用邮件发送同样的内容。",
     "links.apply.mutualYes": "已添加",
+    "links.apply.formCompliance": "我承诺本站内容合法合规。",
+    "links.apply.complianceYes": "已确认",
 
     "comments.title": "评论",
     "share.label": "分享到:",
@@ -241,6 +243,8 @@ export const ui = {
     "links.apply.submitEmail": "Submit via email instead",
     "links.apply.formNote": "Submitting opens a prefilled GitHub Issue page in a new tab (a GitHub account is required). You can also send the same details by email.",
     "links.apply.mutualYes": "Yes",
+    "links.apply.formCompliance": "I confirm this site's content is lawful and compliant.",
+    "links.apply.complianceYes": "Confirmed",
 
     "comments.title": "Comments",
     "share.label": "Share:",

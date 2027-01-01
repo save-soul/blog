@@ -47,3 +47,5 @@ body:
           required: true
         - label: 我的站点为独立博客或个人站点，内容原创且可正常访问
           required: true
+        - label: 我承诺本站内容合法合规。
+          required: true
