@@ -1,0 +1,49 @@
+name: 友链申请
+description: 申请将你的站点加入友链列表
+title: "[友链申请] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢申请友链！提交前请确认：站点为独立博客或个人站点、内容原创、可正常访问，并且已经在贵站添加了本站友链。审核通过后会出现在友链页面。
+  - type: input
+    id: name
+    attributes:
+      label: 站点名称
+      placeholder: 蓝色的海角
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 站点地址
+      placeholder: https://example.com/
+    validations:
+      required: true
+  - type: input
+    id: icon
+    attributes:
+      label: 图标地址（选填）
+      placeholder: https://example.com/favicon.png
+  - type: textarea
+    id: desc
+    attributes:
+      label: 站点简介
+      placeholder: 一两句话介绍你的站点
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: 联系邮箱（选填）
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认事项
+      options:
+        - label: 我已在站点添加本站友链（互链）
+          required: true
+        - label: 我的站点为独立博客或个人站点，内容原创且可正常访问
+          required: true

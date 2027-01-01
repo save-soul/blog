@@ -1,7 +1,8 @@
 export interface FriendLink {
   /** 站点名称 */
   name: { zh: string; en: string };
-  url: string;
+  /** 站点地址；双语站点可分别为中英文页面指定对应语言版本 */
+  url: string | { zh: string; en: string };
   /** 一句话简介 */
   desc: { zh: string; en: string };
 }
@@ -9,7 +10,7 @@ export interface FriendLink {
 /** 作者个人主页（简历）：与友链共用同一套条目样式，排在友链列表之后 */
 export const resume: FriendLink = {
   name: { zh: "作者简历", en: "Author's resume" },
-  url: "https://zwg.me/",
+  url: { zh: "https://zwg.me/", en: "https://zwg.me/en/" },
   desc: {
     zh: "赵文光的个人主页：软件作品、阅读书单、旅行相册，以及记录日常此刻的「现在」页面。",
     en: "Zhao Wenguang's personal homepage: software works, a reading list, travel photos, and a “Now” page of daily life.",

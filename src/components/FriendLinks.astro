@@ -23,19 +23,22 @@ const hostnameOf = (url: string) => {
     域名弱化、简介为普通正文，不参与链接高亮。 */}
 <ul class="not-prose m-0 list-none p-0">
   {
-    items.map(item => (
-      <li class="my-6">
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-block text-lg font-medium text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline focus-visible:underline-offset-0"
-        >
-          {item.name[lang]}
-        </a>
-        <span class="ml-2 text-sm opacity-60">{hostnameOf(item.url)}</span>
-        <p class="mt-1 leading-relaxed">{item.desc[lang]}</p>
-      </li>
-    ))
+    items.map(item => {
+      const url = typeof item.url === "string" ? item.url : item.url[lang];
+      return (
+        <li class="my-6">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block text-lg font-medium text-accent decoration-dashed underline-offset-4 hover:underline focus-visible:no-underline focus-visible:underline-offset-0"
+          >
+            {item.name[lang]}
+          </a>
+          <span class="ml-2 text-sm opacity-60">{hostnameOf(url)}</span>
+          <p class="mt-1 leading-relaxed">{item.desc[lang]}</p>
+        </li>
+      );
+    })
   }
 </ul>

@@ -1,0 +1,301 @@
+---
+import IconX from "@/assets/icons/IconX.svg";
+import { SITE } from "@/config";
+import { getSiteTitle, useTranslations, type Lang } from "@/i18n/utils";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+/** 静态站无后端：申请通过 GitHub Issue 提交，邮件作为备选通道 */
+const ISSUE_BASE = "https://github.com/save-soul/blog/issues/new";
+const CONTACT_EMAIL = "save_soul@outlook.com";
+
+const colon = lang === "zh" ? "：" : ": ";
+const siteName = getSiteTitle(lang);
+const siteUrl = SITE.website;
+const siteIcon = new URL("logo.png", SITE.website).href;
+const siteDesc = t("links.apply.siteDesc");
+
+const siteInfoText = [
+  `${t("links.apply.siteName")}${colon}${siteName}`,
+  `${t("links.apply.siteUrl")}${colon}${siteUrl}`,
+  `${t("links.apply.siteIcon")}${colon}${siteIcon}`,
+  `${t("links.apply.siteDescLabel")}${colon}${siteDesc}`,
+].join("\n");
+
+const rules = [
+  t("links.apply.rule1"),
+  t("links.apply.rule2"),
+  t("links.apply.rule3"),
+  t("links.apply.rule4"),
+];
+
+const fieldClass =
+  "mt-1 block w-full rounded border border-border bg-transparent px-2.5 py-1.5 text-sm text-foreground placeholder:text-foreground/40 focus-visible:outline-2 focus-visible:outline-dashed focus-visible:outline-offset-1 focus-visible:outline-accent";
+---
+
+{/* 申请友链：页面上只留一个入口，申请条件 / 本站信息 / 表单都收进弹窗。
+    弹窗显式带 text-foreground，避免 app-prose 的默认正文字色在暗色主题下不可读。 */}
+<section
+  id="apply"
+  class="not-prose mt-14 border-t border-border pt-8 text-foreground"
+  aria-labelledby="friend-apply-entry-title"
+>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 id="friend-apply-entry-title" class="m-0 text-xl font-semibold tracking-wide">
+        {t("links.apply.title")}
+      </h2>
+      <p class="mb-0 mt-2 text-sm leading-relaxed opacity-80">{t("links.apply.entry")}</p>
+    </div>
+    <button
+      type="button"
+      data-friend-apply-open
+      aria-haspopup="dialog"
+      aria-controls="friend-apply-dialog"
+      class="shrink-0 rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-accent hover:text-background"
+    >
+      {t("links.apply.open")}
+    </button>
+  </div>
+
+  <pre id="friend-site-info" hidden>{siteInfoText}</pre>
+
+  <dialog
+    id="friend-apply-dialog"
+    data-friend-apply-dialog
+    aria-labelledby="friend-apply-title"
+    class="m-auto w-[min(44rem,calc(100vw-2rem))] max-h-[calc(100svh-2rem)] overflow-hidden rounded-lg border border-border bg-background p-0 text-foreground shadow-2xl [&::backdrop]:bg-black/60"
+  >
+    <div class="flex max-h-[calc(100svh-2rem)] flex-col">
+      <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+        <h2 id="friend-apply-title" class="m-0 text-lg font-semibold tracking-wide text-foreground">
+          {t("links.apply.title")}
+        </h2>
+        <button
+          type="button"
+          data-friend-apply-close
+          aria-label={t("links.apply.close")}
+          class="-mr-1 rounded p-1 text-foreground/70 transition-colors hover:text-foreground"
+        >
+          <IconX class="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <p class="m-0 leading-relaxed opacity-85">{t("links.apply.intro")}</p>
+        <ul class="mt-3 mb-0 list-disc space-y-1 ps-5 text-sm leading-relaxed opacity-80">
+          {rules.map(rule => <li>{rule}</li>)}
+        </ul>
+
+        <h3 class="mt-7 mb-2 text-base font-semibold text-foreground">{t("links.apply.siteTitle")}</h3>
+        <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm leading-relaxed">
+          <dt class="m-0 opacity-60">{t("links.apply.siteName")}</dt>
+          <dd class="m-0">{siteName}</dd>
+          <dt class="m-0 opacity-60">{t("links.apply.siteUrl")}</dt>
+          <dd class="m-0 break-all">{siteUrl}</dd>
+          <dt class="m-0 opacity-60">{t("links.apply.siteIcon")}</dt>
+          <dd class="m-0 break-all">{siteIcon}</dd>
+          <dt class="m-0 opacity-60">{t("links.apply.siteDescLabel")}</dt>
+          <dd class="m-0">{siteDesc}</dd>
+        </dl>
+        <button
+          type="button"
+          data-friend-copy
+          data-copied-label={t("links.apply.copied")}
+          class="mt-3 rounded border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:border-accent hover:text-accent"
+        >
+          {t("links.apply.copy")}
+        </button>
+
+        <h3 class="mt-7 mb-2 text-base font-semibold text-foreground">{t("links.apply.formTitle")}</h3>
+        <form
+          id="friend-apply-form"
+          data-friend-apply-form
+          data-issue-base={ISSUE_BASE}
+          data-contact-email={CONTACT_EMAIL}
+          data-title-prefix={t("links.apply.issueTitle")}
+          data-label-name={t("links.apply.formName")}
+          data-label-url={t("links.apply.formUrl")}
+          data-label-icon={t("links.apply.formIcon")}
+          data-label-desc={t("links.apply.formDesc")}
+          data-label-email={t("links.apply.formEmail")}
+          data-label-mutual={t("links.apply.formMutual")}
+          data-mutual-value={t("links.apply.mutualYes")}
+          class="grid gap-3 sm:grid-cols-2"
+        >
+          <label class="block text-sm text-foreground">
+            <span class="opacity-85">
+              {t("links.apply.formName")}
+              <span class="text-accent" aria-hidden="true">*</span>
+            </span>
+            <input type="text" name="name" required maxlength="60" class={fieldClass} />
+          </label>
+          <label class="block text-sm text-foreground">
+            <span class="opacity-85">
+              {t("links.apply.formUrl")}
+              <span class="text-accent" aria-hidden="true">*</span>
+            </span>
+            <input
+              type="url"
+              name="url"
+              required
+              placeholder="https://example.com/"
+              class={fieldClass}
+            />
+          </label>
+          <label class="block text-sm text-foreground">
+            <span class="opacity-85">{t("links.apply.formIcon")}</span>
+            <input
+              type="url"
+              name="icon"
+              placeholder="https://example.com/favicon.png"
+              class={fieldClass}
+            />
+          </label>
+          <label class="block text-sm text-foreground">
+            <span class="opacity-85">{t("links.apply.formEmail")}</span>
+            <input type="email" name="email" class={fieldClass} />
+          </label>
+          <label class="block text-sm text-foreground sm:col-span-2">
+            <span class="opacity-85">
+              {t("links.apply.formDesc")}
+              <span class="text-accent" aria-hidden="true">*</span>
+            </span>
+            <textarea name="desc" required rows="2" maxlength="120" class={fieldClass}></textarea>
+          </label>
+          <label class="flex items-start gap-2 text-sm text-foreground sm:col-span-2">
+            <input type="checkbox" name="mutual" required class="mt-1 accent-[var(--accent)]" />
+            <span class="opacity-85">
+              {t("links.apply.formMutual")}
+              <span class="text-accent" aria-hidden="true">*</span>
+            </span>
+          </label>
+          <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
+            <button
+              type="submit"
+              class="rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent transition-colors hover:bg-accent hover:text-background"
+            >
+              {t("links.apply.submitGithub")}
+            </button>
+            <button
+              type="button"
+              data-friend-apply-email
+              class="rounded border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:border-accent hover:text-accent"
+            >
+              {t("links.apply.submitEmail")}
+            </button>
+          </div>
+        </form>
+        <p class="mt-3 mb-0 text-sm leading-relaxed opacity-70">{t("links.apply.formNote")}</p>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import { buildFriendApplyUrls } from "@/utils/friendApply";
+
+  function initFriendApply() {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-friend-apply-dialog]");
+    const openButton = document.querySelector<HTMLButtonElement>("[data-friend-apply-open]");
+    if (dialog && openButton && dialog.dataset.bound !== "true") {
+      dialog.dataset.bound = "true";
+
+      const openDialog = () => {
+        if (typeof dialog.showModal === "function") {
+          if (!dialog.open) dialog.showModal();
+        } else {
+          dialog.setAttribute("open", "");
+        }
+      };
+
+      openButton.addEventListener("click", openDialog);
+      dialog
+        .querySelector<HTMLButtonElement>("[data-friend-apply-close]")
+        ?.addEventListener("click", () => dialog.close());
+      // 点到遮罩区域时事件目标是 dialog 本身，据此关闭弹窗
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+
+    const form = document.querySelector<HTMLFormElement>("[data-friend-apply-form]");
+    if (form && form.dataset.bound !== "true") {
+      form.dataset.bound = "true";
+
+      const fieldValue = (name: string) => {
+        const field = form.elements.namedItem(name);
+        return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement
+          ? field.value.trim()
+          : "";
+      };
+
+      const buildUrls = () =>
+        buildFriendApplyUrls({
+          issueBase: form.dataset.issueBase ?? "",
+          contactEmail: form.dataset.contactEmail ?? "",
+          data: {
+            name: fieldValue("name"),
+            url: fieldValue("url"),
+            icon: fieldValue("icon"),
+            desc: fieldValue("desc"),
+            email: fieldValue("email"),
+          },
+          labels: {
+            titlePrefix: form.dataset.titlePrefix ?? "",
+            name: form.dataset.labelName ?? "",
+            url: form.dataset.labelUrl ?? "",
+            icon: form.dataset.labelIcon ?? "",
+            desc: form.dataset.labelDesc ?? "",
+            email: form.dataset.labelEmail ?? "",
+            mutual: form.dataset.labelMutual ?? "",
+            mutualValue: form.dataset.mutualValue ?? "",
+          },
+        });
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        window.open(buildUrls().issueUrl, "_blank", "noopener,noreferrer");
+      });
+
+      form.querySelector<HTMLButtonElement>("[data-friend-apply-email]")?.addEventListener("click", () => {
+        if (!form.reportValidity()) return;
+        window.location.href = buildUrls().mailtoUrl;
+      });
+    }
+
+    const copyButton = document.querySelector<HTMLButtonElement>("[data-friend-copy]");
+    if (copyButton && copyButton.dataset.bound !== "true") {
+      copyButton.dataset.bound = "true";
+      const copyLabel = copyButton.textContent?.trim() ?? "";
+      const copiedLabel = copyButton.dataset.copiedLabel ?? copyLabel;
+
+      copyButton.addEventListener("click", async () => {
+        const text = document.getElementById("friend-site-info")?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          copyButton.textContent = copiedLabel;
+          window.setTimeout(() => {
+            copyButton.textContent = copyLabel;
+          }, 1500);
+        } catch {
+          // 剪贴板不可用时保持原样（如非安全上下文或用户拒绝授权）
+        }
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", initFriendApply);
+  // 模块脚本可能晚于首次 astro:page-load 执行，兜底立即初始化一次
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFriendApply, { once: true });
+  } else {
+    initFriendApply();
+  }
+</script>
