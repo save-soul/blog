@@ -4,6 +4,7 @@
  */
 export const postPathPairs: ReadonlyArray<readonly [string, string]> = [
   ["/posts/生活/finance-health-review-2022-2026/", "/en/posts/life/income-and-expense-health-analysis/"],
+  ["/posts/生活/2026-annual-review-and-2027-outlook/", "/en/posts/life/2026-annual-review-and-2027-outlook/"],
   ["/posts/dev/绕过disable-devtool限制的方法/", "/en/posts/dev/bypassing-disable-devtool-restrictions/"],
   ["/posts/dev/虚拟定位篡改猴脚本/", "/en/posts/dev/virtual-location-tampermonkey-script/"],
   ["/posts/dev/FlutterExpansionTile/", "/en/posts/dev/flutter-expansion-tile/"],
