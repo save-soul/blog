@@ -118,7 +118,8 @@ export default defineConfig({
         "font-src 'self' data: https://cdn.jsdelivr.net",
         // Artalk 控制中心（sidebar）以跨源 iframe 嵌入，需单独放行 frame-src
         "frame-src 'self' https://artalk.likeit.dev",
-        "connect-src 'self' https://artalk.likeit.dev https://cloud.umami.is",
+        // Umami 新版跟踪脚本向 gateway.umami.is 上报，旧版为 cloud.umami.is，两者都放行
+        "connect-src 'self' https://artalk.likeit.dev https://cloud.umami.is https://gateway.umami.is",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
