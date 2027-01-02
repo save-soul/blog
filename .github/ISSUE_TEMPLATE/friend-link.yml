@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢申请友链！提交前请确认：站点为独立博客或个人站点、内容原创、可正常访问，并且已经在贵站添加了本站友链。审核通过后会出现在友链页面。
+        感谢申请友链！提交前请确认：所提交站点为独立博客或个人站点、内容原创、可正常访问，并且已在所提交站点添加本站友链。审核通过后会出现在友链页面。
   - type: input
     id: name
     attributes:
@@ -43,9 +43,9 @@ body:
     attributes:
       label: 确认事项
       options:
-        - label: 我已在站点添加本站友链（互链）
+        - label: 我已在所提交站点添加本站友链（互链）
           required: true
-        - label: 我的站点为独立博客或个人站点，内容原创且可正常访问
+        - label: 所提交站点为独立博客或个人站点，内容原创且可正常访问
           required: true
-        - label: 我承诺本站内容合法合规
+        - label: 我承诺所提交站点内容合法合规
           required: true
