@@ -560,11 +560,31 @@ const nextPost =
     const height =
       document.documentElement.scrollHeight -
       document.documentElement.clientHeight;
-    const scrolled = (winScroll / height) * 100;
+    // 短页面 height 可能为 0；内容加载撑高后比例会回落，统一夹在 0–100
+    const scrolled =
+      height > 0 ? Math.min(100, Math.max(0, (winScroll / height) * 100)) : 0;
     const myBar = document.getElementById("myBar");
     if (myBar) {
       myBar.style.width = scrolled + "%";
     }
+  }
+
+  /** 内容异步撑高（评论、图片、字体）时页面高度会变，重算一次。
+   *  不能观察 body：Layout 里把 html, body 设为 height: 100%，body 盒高恒为视口高，内容只是溢出。 */
+  let progressObserver: ResizeObserver | undefined;
+  let progressFrame = 0;
+
+  function watchProgress() {
+    onScrollProgress();
+    progressObserver?.disconnect();
+    progressObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(progressFrame);
+      progressFrame = requestAnimationFrame(onScrollProgress);
+    });
+    const main = document.getElementById("main-content");
+    const footer = document.querySelector("body > footer");
+    if (main) progressObserver.observe(main);
+    if (footer) progressObserver.observe(footer);
   }
 
   /** Attaches links to headings in the document,
@@ -804,14 +824,20 @@ const nextPost =
     // 文章页脚本（进度条、标题锚点、代码复制、目录）只在文章正文存在时运行
     if (!document.querySelector("article.app-prose")) return;
     createProgressBar();
+    watchProgress();
     addHeadingLinks();
     attachCopyButtons();
     window.addEventListener("scroll", onScrollProgress, { passive: true });
+    window.addEventListener("resize", onScrollProgress);
     initToc();
   }
 
   function cleanupPostScripts() {
     window.removeEventListener("scroll", onScrollProgress);
+    window.removeEventListener("resize", onScrollProgress);
+    progressObserver?.disconnect();
+    progressObserver = undefined;
+    cancelAnimationFrame(progressFrame);
     document.getElementById("scroll-progress-container")?.remove();
     tocCleanup?.();
     tocCleanup = undefined;
