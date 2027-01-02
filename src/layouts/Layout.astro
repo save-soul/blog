@@ -325,6 +325,9 @@ const structuredData = pubDatetime
   <body>
     <slot />
     
+    {/* TEMP_UMAMI_COMPARISON: 临时恢复 Umami 与 Gauge 并行比对数据，验证完成后移除本块与 /js/umami.js */}
+    {import.meta.env.PROD && <script is:inline src="/js/umami.js"></script>}
+
     {import.meta.env.PROD && (
       <script
         is:inline
