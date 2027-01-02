@@ -2,7 +2,7 @@
 import AboutLayout from "@/layouts/AboutLayout.astro";
 import FriendLinks from "@/components/FriendLinks.astro";
 import FriendLinkApply from "@/components/FriendLinkApply.astro";
-import { friends, resume } from "@/data/friends";
+import { authorSites, friends } from "@/data/friends";
 import { tFor } from "@/i18n/utils";
 
 const { lang, t } = tFor(Astro);
@@ -13,6 +13,20 @@ const frontmatter = {
 ---
 
 <AboutLayout {frontmatter}>
-  <FriendLinks {lang} items={[...friends, resume]} />
+  <FriendLinks {lang} items={friends} />
+  {
+    friends.length === 0 && (
+      <p class="mt-6 opacity-70">{t("links.emptyFriends")}</p>
+    )
+  }
   <FriendLinkApply lang={lang} />
+  <section
+    class="not-prose mt-16"
+    aria-labelledby="author-sites-title"
+  >
+    <h2 id="author-sites-title" class="m-0 text-xl font-semibold tracking-wide">
+      {t("links.authorSitesTitle")}
+    </h2>
+    <FriendLinks {lang} items={authorSites} />
+  </section>
 </AboutLayout>

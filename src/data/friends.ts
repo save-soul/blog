@@ -7,21 +7,23 @@ export interface FriendLink {
   desc: { zh: string; en: string };
 }
 
-/** 作者个人主页（简历）：与友链共用同一套条目样式，排在友链列表之后 */
-export const resume: FriendLink = {
-  name: { zh: "作者简历", en: "Author's resume" },
-  url: { zh: "https://zwg.me/", en: "https://zwg.me/en/" },
-  desc: {
-    zh: "赵文光的个人主页：软件作品、阅读书单、旅行相册，以及记录日常此刻的「现在」页面。",
-    en: "Zhao Wenguang's personal homepage: software works, a reading list, travel photos, and a “Now” page of daily life.",
-  },
-};
-
 /**
- * 友链收录原则：独立博客或与本站相关的站点。
+ * 友链：仅收录其他站长的独立博客。
+ * 申请规则写明不接受导航站，作者自有的目录站等放在 authorSites，避免自相矛盾。
  * 新增条目只需在数组末尾追加，中英文页面会同步渲染。
  */
-export const friends: FriendLink[] = [
+export const friends: FriendLink[] = [];
+
+/** 作者的其他站点：与友链分开呈现，不受友链申请规则约束 */
+export const authorSites: FriendLink[] = [
+  {
+    name: { zh: "文光纪事", en: "The Wenguang Chronicle" },
+    url: { zh: "https://zwg.me/", en: "https://zwg.me/en/" },
+    desc: {
+      zh: "赵文光的个人日报：头版要闻、作品档案、读书书单、旅途与工地相册、历程记事与「现在」专栏。",
+      en: "Zhao Wenguang's personal daily: front-page news, works, a reading list, photos, records, and a Now column.",
+    },
+  },
   {
     name: { zh: "同路 SameWay", en: "SameWay" },
     url: "https://sameway.org/",
