@@ -96,7 +96,7 @@
         同时保留 Cloudflare Workers 与 Docker 部署配置。
       </Text>
       <Text style={{ fontSize: 18, color: '#142B4E', lineHeight: 1.6 }}>
-        CSP 精确放行 Artalk 与 Umami 所需来源，收紧默认脚本与框架策略。
+        CSP 精确放行 Artalk 与 Gauge 所需来源，收紧默认脚本与框架策略。
       </Text>
     </Box>
   </Box>

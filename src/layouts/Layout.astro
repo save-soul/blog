@@ -325,7 +325,15 @@ const structuredData = pubDatetime
   <body>
     <slot />
     
-    {import.meta.env.PROD && <script is:inline src="/js/umami.js"></script>}
+    {import.meta.env.PROD && (
+      <script
+        is:inline
+        defer
+        src="https://gauge.likeit.dev/gauge.js"
+        data-website-id="b611bf9a-f8d0-465e-8f1a-2b631db773d3"
+        data-host-url="https://gauge.likeit.dev"
+      ></script>
+    )}
 
     <script>
       import type { TransitionBeforePreparationEvent } from "astro:transitions/client";

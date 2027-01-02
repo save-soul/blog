@@ -106,7 +106,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
 
-  // 由 Astro 自动生成打包脚本/样式的 hash；额外放行 Artalk 与 Umami 所需来源
+  // 由 Astro 自动生成打包脚本/样式的 hash；额外放行 Artalk 与 Gauge 所需来源
   security: {
     csp: {
       directives: [
@@ -118,15 +118,15 @@ export default defineConfig({
         "font-src 'self' data: https://cdn.jsdelivr.net",
         // Artalk 控制中心（sidebar）以跨源 iframe 嵌入，需单独放行 frame-src
         "frame-src 'self' https://artalk.likeit.dev",
-        // Umami 新版跟踪脚本向 gateway.umami.is 上报，旧版为 cloud.umami.is，两者都放行
-        "connect-src 'self' https://artalk.likeit.dev https://cloud.umami.is https://gateway.umami.is",
+        // Gauge 统计脚本上报端点（/api/collect、/api/record、/api/heatmap）
+        "connect-src 'self' https://artalk.likeit.dev https://gauge.likeit.dev",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
         resources: [
           "'self'",
           "https://cdn.jsdelivr.net",
-          "https://cloud.umami.is",
+          "https://gauge.likeit.dev",
         ],
       },
       styleDirective: {

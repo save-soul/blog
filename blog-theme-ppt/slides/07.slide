@@ -49,7 +49,7 @@
         用 sessionStorage 维护站内返回历史栈，文章页顶部显示阅读进度条。
       </Text>
       <Text style={{ fontSize: 16, color: '#5A718F', lineHeight: 1.5 }}>
-        Artalk 评论同步站点明暗模式；Umami 统计仅在生产环境注入。
+        Artalk 评论同步站点明暗模式；Gauge 统计仅在生产环境注入。
       </Text>
     </Box>
   </Box>

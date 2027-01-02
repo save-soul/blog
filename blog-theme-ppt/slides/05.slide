@@ -48,7 +48,7 @@
           <Box style={{ width: 390, gap: 8 }}>
             <Text style={{ fontSize: 18, color: '#142B4E' }}>Pagefind 1.3.0 · 构建期全文索引</Text>
             <Text style={{ fontSize: 18, color: '#142B4E' }}>Satori + Resvg · 动态 OG 图片</Text>
-            <Text style={{ fontSize: 18, color: '#142B4E' }}>Artalk / Umami · 评论与统计</Text>
+            <Text style={{ fontSize: 18, color: '#142B4E' }}>Artalk / Gauge · 评论与统计</Text>
           </Box>
         </Box>
       </Box>
