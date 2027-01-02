@@ -5,10 +5,10 @@ export const SITE = {
   profile: "https://zwg.me/",
   // 作者实体消歧链接（用于 JSON-LD Person.sameAs），仅收录真实可验证的主页
   authorSameAs: ["https://github.com/save-soul"],
-  desc: "个人学习记录与分享的博客，记录我的学习历程、经验总结和知识积累。作为一名终身学习者，分享探索过程中的思考与收获，希望能激励更多人保持学习热情。",
+  desc: "记录编程实践与生活随想的个人博客，分享开发过程中的实践与经验总结，也写下一些生活中的思考与阅读所得。",
   title: "蓝色的海角",
   subtitle: "在自由与风之间",
-  keywords: "学习记录, 知识分享, 经验总结, 个人成长, 阅读笔记, 学习思考, 知识积累",
+  keywords: "编程实践, 开发笔记, 技术分享, 生活随想, 阅读笔记, 经验总结, 个人博客",
   ogImage: "likeit-og.jpeg",
   lightAndDarkMode: true,
   postPerIndex: 8,
