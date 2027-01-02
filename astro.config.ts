@@ -119,8 +119,8 @@ export default defineConfig({
         // Artalk 控制中心（sidebar）以跨源 iframe 嵌入，需单独放行 frame-src
         "frame-src 'self' https://artalk.likeit.dev",
         // Gauge 统计脚本上报端点（/api/collect、/api/record、/api/heatmap）
-        // TEMP_UMAMI_COMPARISON: cloud/gateway.umami.is 仅并行核对期间放行，再次移除时删去
-        "connect-src 'self' https://artalk.likeit.dev https://gauge.likeit.dev https://cloud.umami.is https://gateway.umami.is",
+        // TEMP_UMAMI_COMPARISON: gateway.umami.is 仅并行核对期间放行，再次移除时删去
+        "connect-src 'self' https://artalk.likeit.dev https://cdn.jsdelivr.net https://gauge.likeit.dev https://gateway.umami.is",
         "upgrade-insecure-requests",
       ],
       scriptDirective: {
@@ -128,7 +128,6 @@ export default defineConfig({
           "'self'",
           "https://cdn.jsdelivr.net",
           "https://gauge.likeit.dev",
-          "https://cloud.umami.is", // TEMP_UMAMI_COMPARISON
         ],
       },
       styleDirective: {
